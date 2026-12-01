@@ -8,6 +8,29 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+val resolvedVersionName: String =
+  (project.findProperty("versionName") as? String)
+    ?.trim()
+    ?.removePrefix("v")
+    ?.takeIf { it.isNotEmpty() }
+    ?: "1.3.1"
+
+val resolvedVersionCode: Int =
+  (project.findProperty("versionCode") as? String)?.trim()?.toIntOrNull()
+    ?: run {
+      val parts = resolvedVersionName.split(".")
+      require(parts.size == 3) {
+        "versionName must follow major.minor.patch (got '$resolvedVersionName')"
+      }
+      val major = parts[0].toInt()
+      val minor = parts[1].toInt()
+      val patch = parts[2].toInt()
+      require(minor in 0..99 && patch in 0..99) {
+        "minor and patch versions must be between 0 and 99 (got '$resolvedVersionName')"
+      }
+      major * 10000 + minor * 100 + patch
+    }
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -16,8 +39,8 @@ android {
     applicationId = "com.samfoundsus.calculator"
     minSdk = 26
     targetSdk = 36
-    versionCode = 10301
-    versionName = "1.3.1"
+    versionCode = resolvedVersionCode
+    versionName = resolvedVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -27,10 +50,17 @@ android {
   signingConfigs {
     create("release") {
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+      val signingPassword = System.getenv("SIGNING_PASSWORD")?.takeIf { it.isNotBlank() }
       storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      if (signingPassword != null) {
+        storePassword = signingPassword
+        keyAlias = "calculator"
+        keyPassword = signingPassword
+      } else {
+        storePassword = System.getenv("STORE_PASSWORD")
+        keyAlias = "upload"
+        keyPassword = System.getenv("KEY_PASSWORD")
+      }
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")

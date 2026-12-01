@@ -14,11 +14,10 @@ object AppConfig {
      * Leave empty ("") until the repository exists. When empty, auto-check and the
      * "Check for updates" button remain safely inactive and display "Updates aren't set up yet".
      */
-    const val UPDATE_REPO: String = ""
+    const val UPDATE_REPO: String = "samfoundsus/Calculator-"
 
     /**
      * Destination email address opened by the "Send feedback" row in Settings.
-     * Example: "feedback@samfoundsus.com"
      */
-    const val FEEDBACK_EMAIL: String = "feedback@samfoundsus.com"
+    const val FEEDBACK_EMAIL: String = "aryaveer0verma@gmail.com"
 }
