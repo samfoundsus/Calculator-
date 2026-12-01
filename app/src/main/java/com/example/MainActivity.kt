@@ -1,0 +1,292 @@
+package com.example
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.data.currency.CurrencyRateRepository
+import com.example.data.history.CalculatorDatabase
+import com.example.data.history.HistoryRepository
+import com.example.data.settings.SettingsRepository
+import com.example.ui.CalculatorViewModel
+import com.example.ui.components.InstallPermissionExplanationDialog
+import com.example.ui.components.ModeSwitcherBottomSheet
+import com.example.ui.components.UpdateAvailableDialog
+import com.example.ui.navigation.AppMode
+import com.example.ui.screens.AgeCalculatorScreen
+import com.example.ui.screens.BmiScreen
+import com.example.ui.screens.CalculatorScreen
+import com.example.ui.screens.ComplexCalculatorScreen
+import com.example.ui.screens.ConverterScreen
+import com.example.ui.screens.ConverterViewModel
+import com.example.ui.screens.DateCalculatorScreen
+import com.example.ui.screens.PercentageScreen
+import com.example.ui.screens.ProgrammerScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.StatisticsScreen
+import com.example.ui.theme.CalculatorTheme
+import com.example.ui.util.rememberSystemAnimationsEnabled
+import com.example.updater.ApkInstallManager
+import com.example.updater.InstallEvent
+import com.example.updater.UpdateInstallEvents
+
+private const val ROUTE_SETTINGS = "settings"
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        val database = CalculatorDatabase.getInstance(applicationContext)
+        val historyRepository = HistoryRepository(database.historyDao())
+        val currencyRepository = CurrencyRateRepository(database.currencyRateDao())
+        val settingsRepository = SettingsRepository(applicationContext)
+
+        val calculatorFactory = CalculatorViewModel.Factory(historyRepository, settingsRepository)
+        val converterFactory = ConverterViewModel.Factory(currencyRepository, settingsRepository)
+
+        setContent {
+            val calculatorViewModel: CalculatorViewModel = viewModel(factory = calculatorFactory)
+            val converterViewModel: ConverterViewModel = viewModel(factory = converterFactory)
+            CalculatorApp(
+                calculatorViewModel = calculatorViewModel,
+                converterViewModel = converterViewModel
+            )
+        }
+    }
+}
+
+@Composable
+private fun CalculatorApp(
+    calculatorViewModel: CalculatorViewModel,
+    converterViewModel: ConverterViewModel
+) {
+    val settings by calculatorViewModel.settings.collectAsStateWithLifecycle()
+    val updaterState by calculatorViewModel.updaterState.collectAsStateWithLifecycle()
+    val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val context = LocalContext.current
+
+    var showModeSwitcher by remember { mutableStateOf(false) }
+
+    val currentMode = remember(backStackEntry?.destination?.route) {
+        val route = backStackEntry?.destination?.route
+        AppMode.entries.firstOrNull { it.route == route } ?: AppMode.CALCULATOR
+    }
+
+    val installPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        calculatorViewModel.onInstallPermissionReturned(context)
+    }
+
+    // Trigger throttled auto-check (at most once per 12h) on launch
+    LaunchedEffect(calculatorViewModel) {
+        calculatorViewModel.checkForUpdatesOnLaunch()
+    }
+
+    // Observe PackageInstaller status callbacks and launch user confirmation sheets safely
+    LaunchedEffect(calculatorViewModel, context) {
+        UpdateInstallEvents.events.collect { event ->
+            if (event is InstallEvent.PendingUserAction) {
+                try {
+                    val confirmIntent = Intent(event.confirmIntent).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(confirmIntent)
+                } catch (_: Exception) {
+                    calculatorViewModel.onInstallEvent(
+                        InstallEvent.Failure("Unable to launch installer")
+                    )
+                }
+            } else {
+                calculatorViewModel.onInstallEvent(event)
+            }
+        }
+    }
+
+    val navigateToMode: (AppMode) -> Unit = { targetMode ->
+        showModeSwitcher = false
+        if (targetMode == AppMode.CALCULATOR) {
+            navController.popBackStack(AppMode.CALCULATOR.route, inclusive = false)
+        } else {
+            navController.navigate(targetMode.route) {
+                // Keep Calculator as the single home destination beneath any mode
+                popUpTo(AppMode.CALCULATOR.route) { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    val returnToCalculator: () -> Unit = {
+        navController.popBackStack(AppMode.CALCULATOR.route, inclusive = false)
+    }
+
+    CalculatorTheme(
+        themeMode = settings.themeMode,
+        dynamicColor = settings.dynamicColor
+    ) {
+        val duration = if (systemAnimationsEnabled) 260 else 0
+
+        NavHost(
+            navController = navController,
+            startDestination = AppMode.CALCULATOR.route,
+            enterTransition = {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(duration)
+                ) + fadeIn(animationSpec = tween(duration))
+            },
+            exitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(duration)
+                ) + fadeOut(animationSpec = tween(duration))
+            },
+            popEnterTransition = {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(duration)
+                ) + fadeIn(animationSpec = tween(duration))
+            },
+            popExitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(duration)
+                ) + fadeOut(animationSpec = tween(duration))
+            }
+        ) {
+            composable(AppMode.CALCULATOR.route) {
+                CalculatorScreen(
+                    viewModel = calculatorViewModel,
+                    onOpenModeSwitcher = { showModeSwitcher = true },
+                    onOpenSettings = {
+                        navController.navigate(ROUTE_SETTINGS) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable(AppMode.CONVERTER.route) {
+                ConverterScreen(
+                    viewModel = converterViewModel,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.BMI.route) {
+                BmiScreen(
+                    defaultUnitSystem = settings.defaultUnitSystem,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.DATE.route) {
+                DateCalculatorScreen(
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.AGE.route) {
+                AgeCalculatorScreen(
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.PERCENTAGE.route) {
+                PercentageScreen(
+                    decimalPrecision = settings.decimalPrecision,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.PROGRAMMER.route) {
+                ProgrammerScreen(
+                    keyAnimations = settings.keyAnimations,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.STATISTICS.route) {
+                StatisticsScreen(
+                    decimalPrecision = settings.decimalPrecision,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(AppMode.COMPLEX.route) {
+                ComplexCalculatorScreen(
+                    defaultAngleUnit = settings.angleUnit,
+                    decimalPrecision = settings.decimalPrecision,
+                    keyAnimations = settings.keyAnimations,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onNavigateBack = returnToCalculator,
+                    onOpenModeSwitcher = { showModeSwitcher = true }
+                )
+            }
+            composable(ROUTE_SETTINGS) {
+                SettingsScreen(
+                    viewModel = calculatorViewModel,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+        }
+
+        if (showModeSwitcher) {
+            ModeSwitcherBottomSheet(
+                currentMode = currentMode,
+                hapticsEnabled = settings.hapticsEnabled,
+                onSelectMode = navigateToMode,
+                onDismiss = { showModeSwitcher = false }
+            )
+        }
+
+        // Global update dialog & install permission explanation screen
+        val release = updaterState.availableRelease
+        if (updaterState.showPermissionRationale) {
+            InstallPermissionExplanationDialog(
+                onOpenPermissionSettings = {
+                    installPermissionLauncher.launch(
+                        ApkInstallManager.createInstallPermissionIntent(context)
+                    )
+                },
+                onDismiss = calculatorViewModel::dismissPermissionRationale
+            )
+        } else if (updaterState.showUpdateDialog && release != null) {
+            UpdateAvailableDialog(
+                release = release,
+                downloadState = updaterState.downloadState,
+                onDownloadAndInstall = { calculatorViewModel.startUpdateDownloadAndInstall(context) },
+                onDismiss = calculatorViewModel::dismissUpdateDialog
+            )
+        }
+    }
+}

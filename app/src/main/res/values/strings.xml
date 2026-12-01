@@ -1,0 +1,423 @@
+<resources>
+    <string name="app_name">Calculator</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="cd_history">Calculation history</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_expand_scientific">Show scientific keys</string>
+    <string name="cd_collapse_scientific">Hide scientific keys</string>
+    <string name="menu_clear_history">Clear history</string>
+    <string name="menu_settings">Settings</string>
+
+    <!-- Basic Keys TalkBack Labels -->
+    <string name="cd_key_ac">All clear</string>
+    <string name="cd_key_parens">Parentheses</string>
+    <string name="cd_key_percent">Percent</string>
+    <string name="cd_key_divide">Divide</string>
+    <string name="cd_key_multiply">Multiply</string>
+    <string name="cd_key_subtract">Subtract</string>
+    <string name="cd_key_add">Add</string>
+    <string name="cd_key_equals">Equals</string>
+    <string name="cd_key_decimal">Decimal point</string>
+    <string name="cd_key_backspace">Backspace, long press to clear</string>
+    <string name="cd_key_digit">Digit %1$s</string>
+
+    <!-- Scientific Keys TalkBack Labels -->
+    <string name="cd_key_deg">Degrees mode, tap to switch to radians</string>
+    <string name="cd_key_rad">Radians mode, tap to switch to degrees</string>
+    <string name="cd_key_inv">Inverse functions</string>
+    <string name="cd_key_sin">Sine</string>
+    <string name="cd_key_asin">Inverse sine</string>
+    <string name="cd_key_cos">Cosine</string>
+    <string name="cd_key_acos">Inverse cosine</string>
+    <string name="cd_key_tan">Tangent</string>
+    <string name="cd_key_atan">Inverse tangent</string>
+    <string name="cd_key_log">Base 10 logarithm</string>
+    <string name="cd_key_ten_pow">Ten to the power of</string>
+    <string name="cd_key_ln">Natural logarithm</string>
+    <string name="cd_key_e_pow">Euler number to the power of</string>
+    <string name="cd_key_e">Euler number e</string>
+    <string name="cd_key_pi">Pi</string>
+    <string name="cd_key_power">Power</string>
+    <string name="cd_key_square">Square</string>
+    <string name="cd_key_factorial">Factorial</string>
+    <string name="cd_key_sqrt">Square root</string>
+    <string name="cd_key_sinh">Hyperbolic sine</string>
+    <string name="cd_key_asinh">Inverse hyperbolic sine</string>
+    <string name="cd_key_cosh">Hyperbolic cosine</string>
+    <string name="cd_key_acosh">Inverse hyperbolic cosine</string>
+    <string name="cd_key_tanh">Hyperbolic tangent</string>
+    <string name="cd_key_atanh">Inverse hyperbolic tangent</string>
+    <string name="cd_key_cube">Cube</string>
+    <string name="cd_key_reciprocal">Reciprocal, one divided by x</string>
+    <string name="cd_key_nth_root">Nth root</string>
+    <string name="cd_key_abs">Absolute value</string>
+    <string name="cd_key_npr">Permutations nPr</string>
+    <string name="cd_key_ncr">Combinations nCr</string>
+    <string name="cd_key_mod">Modulo remainder</string>
+    <string name="cd_key_exp">Scientific notation exponent times ten to the power</string>
+    <string name="cd_key_rand">Random number between zero and one</string>
+    <string name="cd_key_floor">Floor, round down</string>
+    <string name="cd_key_ceil">Ceiling, round up</string>
+    <string name="cd_key_ans">Previous answer</string>
+    <string name="cd_key_log_base">Logarithm with custom base</string>
+    <string name="cd_key_comma">Argument separator comma</string>
+    <string name="cd_key_constants">Scientific constants picker</string>
+    <string name="cd_sci_page_indicator">Scientific keypad page %1$d of %2$d</string>
+    <string name="sci_key_constants">Const</string>
+    <string name="sci_key_rand">Rand</string>
+
+    <!-- Display & Errors -->
+    <string name="cd_expression_display">Current expression: %1$s</string>
+    <string name="cd_expression_empty">Expression display, empty</string>
+    <string name="cd_result_preview">Live result: %1$s. Long press to copy.</string>
+    <string name="error_divide_by_zero">Can\'t divide by 0</string>
+    <string name="error_domain">Domain error</string>
+    <string name="error_domain_inv_trig">Input must be between −1 and 1</string>
+    <string name="error_domain_log">Logarithm input must be greater than 0</string>
+    <string name="error_domain_log_base">Log base must be positive and not 1</string>
+    <string name="error_domain_factorial">Factorial requires a non-negative number</string>
+    <string name="error_domain_even_root">Can\'t take an even root of a negative number</string>
+    <string name="error_domain_zero_root">Root index can\'t be 0</string>
+    <string name="error_domain_tan">Tangent is undefined at this angle</string>
+    <string name="error_domain_acosh">cosh⁻¹ input must be 1 or greater</string>
+    <string name="error_domain_atanh">tanh⁻¹ input must be between −1 and 1</string>
+    <string name="error_domain_combinatorics">Requires whole numbers with 0 ≤ r ≤ n</string>
+    <string name="error_overflow">Value too large</string>
+    <string name="error_syntax">Format error</string>
+    <string name="snackbar_copied">Result copied to clipboard</string>
+    <string name="snackbar_history_cleared">History cleared</string>
+
+    <!-- Fraction Toggle -->
+    <string name="fraction_toggle_to_fraction">a/b</string>
+    <string name="fraction_toggle_to_decimal">0.5</string>
+    <string name="fraction_not_simple">Not a simple fraction</string>
+    <string name="cd_toggle_fraction_on">Switch result to fraction form</string>
+    <string name="cd_toggle_fraction_off">Switch result to decimal form</string>
+
+    <!-- Scientific Constants Picker -->
+    <string name="constants_picker_title">Scientific constants</string>
+    <string name="constants_search_hint">Search constant or symbol</string>
+    <string name="constants_no_results">No matching constants</string>
+    <string name="cd_insert_constant">Insert %1$s, value %2$s</string>
+    <string name="const_speed_of_light">Speed of light</string>
+    <string name="const_standard_gravity">Gravitational acceleration</string>
+    <string name="const_gravitational_constant">Gravitational constant</string>
+    <string name="const_planck_constant">Planck constant</string>
+    <string name="const_reduced_planck">Reduced Planck constant</string>
+    <string name="const_avogadro">Avogadro number</string>
+    <string name="const_boltzmann">Boltzmann constant</string>
+    <string name="const_electron_mass">Electron mass</string>
+    <string name="const_proton_mass">Proton mass</string>
+    <string name="const_elementary_charge">Elementary charge</string>
+    <string name="const_gas_constant">Molar gas constant</string>
+    <string name="const_golden_ratio">Golden ratio</string>
+
+    <!-- History Sheet -->
+    <string name="history_title">History</string>
+    <string name="history_current_expression">Current expression</string>
+    <string name="history_no_current_expression">No active expression</string>
+    <string name="history_empty_title">No history yet</string>
+    <string name="history_empty_subtitle">Calculations you complete with = will appear here so you can reuse them anytime.</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="dialog_clear_history_title">Clear history?</string>
+    <string name="dialog_clear_history_message">All saved calculations will be permanently removed from this device.</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_close">Close</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_calculator">Calculator</string>
+    <string name="settings_section_about">About</string>
+
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_dynamic_color_title">Dynamic color</string>
+    <string name="settings_dynamic_color_subtitle">Adapt colors from your wallpaper</string>
+    <string name="settings_dynamic_color_unavailable">Requires Android 12 or higher</string>
+
+    <string name="settings_key_animations_title">Key animations</string>
+    <string name="settings_key_animations_subtitle">Morph key shapes with spring motion on press</string>
+    <string name="settings_key_animations_system_off">Paused because system animations are turned off</string>
+
+    <string name="settings_haptics_title">Haptic feedback</string>
+    <string name="settings_haptics_subtitle">Subtle tactile vibration when pressing keys</string>
+
+    <string name="settings_precision_title">Decimal precision</string>
+    <string name="settings_precision_subtitle">Up to %1$d decimal places</string>
+    <string name="settings_precision_dialog_title">Decimal precision</string>
+    <string name="settings_precision_preview">Preview: π ≈ %1$s</string>
+
+    <string name="settings_angle_unit_title">Angle unit</string>
+    <string name="settings_angle_deg">Degrees (Deg)</string>
+    <string name="settings_angle_rad">Radians (Rad)</string>
+    <string name="settings_angle_deg_short">Deg</string>
+    <string name="settings_angle_rad_short">Rad</string>
+
+    <string name="settings_history_size_title">History size</string>
+    <string name="settings_history_size_entries">Keep up to %1$d entries</string>
+    <string name="settings_history_size_unlimited">Unlimited entries</string>
+
+    <string name="settings_section_updates">Updates</string>
+
+    <string name="settings_version_title">Current version</string>
+    <string name="settings_check_updates_title">Check for updates</string>
+    <string name="settings_check_updates_subtitle">Look for newer releases on GitHub</string>
+    <string name="settings_check_updates_checking">Checking for updates…</string>
+    <string name="settings_auto_check_title">Auto-check for updates</string>
+    <string name="settings_auto_check_subtitle">Check automatically at most once every 12 hours</string>
+    <string name="settings_changelog_title">Latest changelog</string>
+    <string name="settings_changelog_subtitle_version">What\'s new in %1$s</string>
+    <string name="settings_changelog_subtitle_default">View changes in v%1$s</string>
+
+    <string name="settings_privacy_title">Privacy policy</string>
+    <string name="settings_privacy_subtitle">On-device storage; only goes online for currency rates and update checks</string>
+    <string name="settings_feedback_title">Send feedback</string>
+    <string name="settings_feedback_subtitle">Report a bug or suggest an improvement</string>
+
+    <!-- Memory Keys & Indicator -->
+    <string name="cd_memory_clear">Memory clear</string>
+    <string name="cd_memory_recall">Memory recall</string>
+    <string name="cd_memory_add">Add to memory</string>
+    <string name="cd_memory_subtract">Subtract from memory</string>
+    <string name="cd_memory_indicator">Memory stored: %1$s. Tap to recall.</string>
+    <string name="memory_badge_label">M</string>
+
+    <!-- Mode Switcher -->
+    <string name="cd_switch_mode">Switch mode</string>
+    <string name="cd_selected">Selected</string>
+    <string name="menu_switch_mode">Switch mode</string>
+    <string name="mode_switcher_title">Choose mode</string>
+    <string name="mode_group_calculators">Calculators</string>
+    <string name="mode_group_more_tools">More tools</string>
+    <string name="mode_calculator_title">Calculator</string>
+    <string name="mode_calculator_subtitle">Standard &amp; scientific calculations</string>
+    <string name="mode_converter_title">Converter</string>
+    <string name="mode_converter_subtitle">Units &amp; live currency conversion</string>
+    <string name="mode_bmi_title">BMI</string>
+    <string name="mode_bmi_subtitle">Body mass index in metric or imperial</string>
+    <string name="mode_date_title">Date calculator</string>
+    <string name="mode_date_subtitle">Difference between dates, add or subtract time</string>
+    <string name="mode_age_title">Age calculator</string>
+    <string name="mode_age_subtitle">Exact age &amp; countdown to next birthday</string>
+    <string name="mode_percentage_title">Percentage &amp; tip</string>
+    <string name="mode_percentage_subtitle">Percent of value, change, discounts &amp; split tip</string>
+    <string name="mode_programmer_title">Programmer</string>
+    <string name="mode_programmer_subtitle">BIN, OCT, DEC, HEX &amp; bitwise operations</string>
+    <string name="mode_statistics_title">Statistics</string>
+    <string name="mode_statistics_subtitle">Mean, median, mode, variance &amp; std dev</string>
+    <string name="mode_complex_title">Complex numbers</string>
+    <string name="mode_complex_subtitle">a+bi and polar magnitude &amp; angle</string>
+
+    <!-- Converter Categories & UI -->
+    <string name="converter_title">Converter</string>
+    <string name="category_currency">Currency</string>
+    <string name="category_length">Length</string>
+    <string name="category_weight">Weight</string>
+    <string name="category_temperature">Temperature</string>
+    <string name="category_area">Area</string>
+    <string name="category_volume">Volume</string>
+    <string name="category_speed">Speed</string>
+    <string name="category_time">Time</string>
+    <string name="category_data">Data</string>
+
+    <string name="cd_swap_units">Swap units</string>
+    <string name="cd_select_from_unit">Select source unit, currently %1$s</string>
+    <string name="cd_select_to_unit">Select target unit, currently %1$s</string>
+    <string name="cd_refresh_rates">Refresh currency rates</string>
+    <string name="cd_toggle_sign">Toggle positive or negative sign</string>
+    <string name="unit_picker_title">Select unit</string>
+    <string name="currency_picker_title">Select currency</string>
+    <string name="unit_picker_search_hint">Search by name or symbol</string>
+    <string name="unit_picker_no_results">No matching units found</string>
+    <string name="currency_updated_just_now">Updated just now</string>
+    <string name="currency_updated_minutes_ago">Updated %1$dm ago</string>
+    <string name="currency_updated_hours_ago">Updated %1$dh ago</string>
+    <string name="currency_updated_days_ago">Updated %1$dd ago</string>
+    <string name="currency_updating">Updating rates…</string>
+    <string name="currency_offline_using_cache">Offline · %1$s</string>
+    <string name="currency_offline_no_cache_title">No currency rates saved</string>
+    <string name="currency_offline_no_cache_body">You\'re offline and no exchange rates have been downloaded yet. Connect to the internet once to save rates for offline conversion.</string>
+    <string name="converter_math_hint">Evaluated: %1$s</string>
+
+    <!-- BMI Screen -->
+    <string name="bmi_title">BMI</string>
+    <string name="bmi_unit_metric">Metric</string>
+    <string name="bmi_unit_imperial">Imperial</string>
+    <string name="bmi_height_cm">Height (cm)</string>
+    <string name="bmi_height_ft">Height (ft)</string>
+    <string name="bmi_height_in">Inches (in)</string>
+    <string name="bmi_weight_kg">Weight (kg)</string>
+    <string name="bmi_weight_lb">Weight (lb)</string>
+    <string name="bmi_enter_values">Enter your height and weight to calculate BMI</string>
+    <string name="bmi_category_underweight">Underweight</string>
+    <string name="bmi_category_normal">Normal weight</string>
+    <string name="bmi_category_overweight">Overweight</string>
+    <string name="bmi_category_obese">Obese</string>
+    <string name="bmi_healthy_range_kg">Healthy weight range for this height: %1$s – %2$s kg</string>
+    <string name="bmi_healthy_range_lb">Healthy weight range for this height: %1$s – %2$s lb</string>
+    <string name="bmi_disclaimer">For informational purposes only — not medical advice. BMI does not account for muscle mass, bone density, or body composition. Consult a healthcare professional for personalized health guidance.</string>
+    <string name="bmi_clear">Reset inputs</string>
+
+    <!-- Settings Converters Section -->
+    <string name="settings_section_converters">Converters</string>
+    <string name="settings_default_currency_title">Default currency</string>
+    <string name="settings_default_units_title">Default units</string>
+    <string name="settings_units_metric">Metric (km, kg, °C)</string>
+    <string name="settings_units_imperial">Imperial (mi, lb, °F)</string>
+    <string name="settings_units_metric_short">Metric</string>
+    <string name="settings_units_imperial_short">Imperial</string>
+    <string name="settings_rates_frequency_title">Currency rates update</string>
+    <string name="settings_rates_freq_always">Every time Converter opens</string>
+    <string name="settings_rates_freq_6h">Every 6 hours</string>
+    <string name="settings_rates_freq_daily">Daily (24 hours)</string>
+    <string name="settings_rates_freq_manual">Manual only</string>
+
+    <!-- Updater Messages & Dialogs -->
+    <string name="update_not_configured">Updates aren\'t set up yet</string>
+    <string name="update_none_available">No updates available</string>
+    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_available_badge">Update available: %1$s</string>
+    <string name="update_error_no_internet">Couldn\'t connect. Check your internet connection and try again.</string>
+    <string name="update_error_rate_limit">GitHub API rate limit reached. Please try again later.</string>
+    <string name="update_error_download_failed">Download failed. Check your connection and try again.</string>
+    <string name="update_error_install_failed">Installation couldn\'t complete. Please try again.</string>
+    <string name="update_error_generic">Couldn\'t check for updates right now. Please try again later.</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_dialog_version_transition">v%1$s → %2$s</string>
+    <string name="update_dialog_no_notes">Includes bug fixes and improvements.</string>
+    <string name="update_dialog_downloading">Downloading update…</string>
+    <string name="update_dialog_installing">Preparing installer…</string>
+    <string name="update_action_download">Download &amp; install</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_retry">Retry</string>
+    <string name="update_install_permission_title">Allow app updates</string>
+    <string name="update_install_permission_body">To install updates downloaded from GitHub, Android requires permission for Calculator to install packages from this source.\n\nTap \"Open settings\" below, enable \"Allow from this source\", then return here to finish installing the update.</string>
+    <string name="update_install_permission_action">Open settings</string>
+    <string name="changelog_builtin_latest">• Added 6 new modes grouped under More tools: Date calculator, Age calculator, Percentage/discount/tip calculator, Programmer (BIN/OCT/DEC/HEX &amp; bitwise), Statistics, and Complex numbers (a+bi &amp; polar).\n• Added a resizable Jetpack Glance home-screen widget with Material You dynamic colors on Android 12+ and adaptive light/dark fallback theme on Android 8–11.\n• Updated landscape and tablet layouts to show the scientific pad permanently beside the basic keypad while keeping the display and history comfortable to use.\n• Completed an app-wide accessibility pass with TalkBack labels, 48dp+ touch targets, and clipping-free scaling up to 200% font size.</string>
+
+    <!-- History TalkBack -->
+    <string name="cd_history_reuse_expression">Reuse expression %1$s</string>
+    <string name="cd_history_reuse_result">Reuse result %1$s. Long press to copy.</string>
+
+    <!-- Date & Age Calculator -->
+    <string name="date_tab_difference">Difference</string>
+    <string name="date_tab_add_sub">Add / Subtract</string>
+    <string name="date_from_label">From date</string>
+    <string name="date_to_label">To date</string>
+    <string name="date_start_label">Start date</string>
+    <string name="date_action_add">Add</string>
+    <string name="date_action_subtract">Subtract</string>
+    <string name="date_years_label">Years</string>
+    <string name="date_months_label">Months</string>
+    <string name="date_days_label">Days</string>
+    <string name="date_difference_heading">Difference</string>
+    <string name="date_result_heading">Resulting date</string>
+    <string name="date_unit_years">%1$d yr</string>
+    <string name="date_unit_months">%1$d mo</string>
+    <string name="date_unit_days">%1$d d</string>
+    <string name="date_total_days_value">Total: %1$d days</string>
+    <string name="date_total_weeks_value">%1$d weeks, %2$d days</string>
+    <string name="date_end_before_start_note">End date is earlier than start date</string>
+    <string name="cd_date_swap">Swap start and end dates</string>
+    <string name="cd_pick_date">Choose %1$s, currently %2$s</string>
+
+    <string name="age_birth_date_label">Date of birth</string>
+    <string name="age_as_of_date_label">Age as of</string>
+    <string name="age_pick_birth_date_hint">Tap to choose date</string>
+    <string name="age_empty_prompt">Select a date of birth above to calculate exact age and next birthday countdown.</string>
+    <string name="age_future_birth_error">Date of birth cannot be after the selected date.</string>
+    <string name="age_exact_heading">Exact age</string>
+    <string name="age_total_days_lived">Total days lived: %1$d</string>
+    <string name="age_next_birthday_heading">Next birthday</string>
+    <string name="age_birthday_today">Happy birthday! It\'s today.</string>
+    <string name="age_days_until_birthday">In %1$d days</string>
+
+    <!-- Percentage, Discount & Tip -->
+    <string name="pct_tab_of">Percent of</string>
+    <string name="pct_tab_change">% Change</string>
+    <string name="pct_tab_discount">Discount</string>
+    <string name="pct_tab_tip">Tip &amp; Split</string>
+    <string name="pct_percent_label">Percentage</string>
+    <string name="pct_value_label">Value</string>
+    <string name="pct_result_heading">Result</string>
+    <string name="pct_from_label">Starting value</string>
+    <string name="pct_to_label">Ending value</string>
+    <string name="pct_change_heading">Percentage change</string>
+    <string name="pct_change_zero_error">Starting value can\'t be 0</string>
+    <string name="pct_increase_label">Increase</string>
+    <string name="pct_decrease_label">Decrease</string>
+    <string name="pct_no_change_label">No change</string>
+    <string name="pct_original_price_label">Original price</string>
+    <string name="pct_discount_label">Discount</string>
+    <string name="pct_final_price_heading">Final price</string>
+    <string name="pct_you_save">You save %1$s</string>
+    <string name="pct_bill_label">Bill amount</string>
+    <string name="pct_tip_label">Tip</string>
+    <string name="pct_split_people_label">Split between people</string>
+    <string name="pct_per_person_heading">Each person pays</string>
+    <string name="pct_total_with_tip">Total with tip: %1$s</string>
+    <string name="pct_tip_amount_line">Total tip: %1$s</string>
+    <string name="pct_tip_per_person_line">Tip per person: %1$s</string>
+    <string name="cd_decrease_people">Decrease number of people</string>
+    <string name="cd_increase_people">Increase number of people</string>
+
+    <!-- Programmer Mode -->
+    <string name="cd_programmer_base_row">%1$s value %2$s. Tap to edit in %1$s.</string>
+    <string name="cd_hex_digit">Hexadecimal digit %1$s</string>
+    <string name="cd_bitwise_and">Bitwise AND</string>
+    <string name="cd_bitwise_or">Bitwise OR</string>
+    <string name="cd_bitwise_xor">Bitwise exclusive OR</string>
+    <string name="cd_bitwise_not">Bitwise NOT</string>
+    <string name="cd_bitwise_shl">Bitwise left shift</string>
+    <string name="cd_bitwise_shr">Bitwise right shift</string>
+
+    <!-- Statistics Mode -->
+    <string name="stats_input_label">Numbers</string>
+    <string name="stats_input_placeholder">e.g. 12, 15, 15, 18, 22</string>
+    <string name="stats_parsed_count">%1$d numbers detected (separate with commas, spaces, or new lines)</string>
+    <string name="stats_empty_prompt">Enter one or more numbers above to calculate descriptive statistics.</string>
+    <string name="stats_summary_heading">Central tendency</string>
+    <string name="stats_basics_heading">Summary &amp; range</string>
+    <string name="stats_spread_heading">Variance &amp; standard deviation</string>
+    <string name="stats_count">Count</string>
+    <string name="stats_sum">Sum</string>
+    <string name="stats_mean">Mean (average)</string>
+    <string name="stats_median">Median</string>
+    <string name="stats_mode">Mode</string>
+    <string name="stats_no_mode">None</string>
+    <string name="stats_min">Minimum</string>
+    <string name="stats_max">Maximum</string>
+    <string name="stats_range">Range</string>
+    <string name="stats_pop_variance">Population variance (σ²)</string>
+    <string name="stats_pop_stddev">Population std dev (σ)</string>
+    <string name="stats_sample_variance">Sample variance (s²)</string>
+    <string name="stats_sample_stddev">Sample std dev (s)</string>
+    <string name="stats_needs_two">Needs ≥ 2 values</string>
+
+    <!-- Complex Numbers Mode -->
+    <string name="cd_key_imaginary">Imaginary unit i</string>
+    <string name="complex_rectangular_label">Rectangular (a + bi)</string>
+    <string name="complex_polar_label">Polar (r ∠ θ)</string>
+    <string name="cd_complex_rectangular">Rectangular result %1$s. Long press to copy.</string>
+    <string name="cd_complex_polar">Polar result %1$s. Long press to copy.</string>
+
+    <!-- Glance Home-Screen Widget -->
+    <string name="widget_name">Calculator</string>
+    <string name="widget_description">Quick calculator widget with Material You dynamic colors</string>
+    <string name="cd_widget_open_app">Calculator display showing %1$s. Tap to open full Calculator app.</string>
+
+    <!-- Privacy Policy & Feedback -->
+    <string name="privacy_policy_body">Calculator stores all of your calculation history, memory value, preferences, and cached currency rates locally on your device.\n\n• The app only connects to the internet to fetch currency exchange rates and to check GitHub for app updates.\n• No personal data, calculations, analytics, telemetry, or crash reports are ever collected or transmitted.\n• Your calculation history and cached exchange rates are stored on-device in a local Room database.\n• Your preferences and memory value are stored locally using Android DataStore.</string>
+    <string name="feedback_subject">Calculator Feedback (v%1$s)</string>
+    <string name="feedback_body">App version: %1$s (%2$d)\nAndroid version: %3$s (API %4$d)\n\nFeedback:\n</string>
+    <string name="feedback_no_email_app">No email app found. You can reach us at %1$s.</string>
+</resources>

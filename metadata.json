@@ -1,0 +1,6 @@
+{
+  "name": "Calculator",
+  "description": "An expressive, minimal Material 3 native Android calculator with BigDecimal precision, scientific keypad, Room history, and DataStore settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
