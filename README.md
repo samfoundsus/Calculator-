@@ -60,7 +60,3 @@ gradle :app:assembleRelease -PversionName=1.3.2
 ```
 
 If `-PversionName` is omitted, the build falls back to the defaults in `app/build.gradle.kts` (`1.3.1` / `10301`).
-
-## License
-
-[License placeholder: add your license text or SPDX identifier here.]
