@@ -2,11 +2,23 @@ name: Build and Publish Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+    paths-ignore:
+      - '*.md'
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/workflows/create-keystore.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-build
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -14,32 +26,77 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release version
+        id: version
+        run: |
+          set -euo pipefail
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            VERSION_NAME="${TAG#v}"
+            echo "Triggered by tag ${TAG} (versionName=${VERSION_NAME})."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "TAG=${TAG}" >> "$GITHUB_ENV"
+            echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          EXISTING_TAG="$(git tag --points-at HEAD --list 'v*' | head -n 1 || true)"
+          if [ -n "$EXISTING_TAG" ]; then
+            echo "Commit $(git rev-parse --short HEAD) already has tag ${EXISTING_TAG}; skipping release."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          LATEST_TAG="$(git tag --list 'v*.*.*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+          if [ -z "$LATEST_TAG" ]; then
+            TAG="v1.4.1"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST_TAG#v}"
+            MAJOR=$((10#$MAJOR))
+            MINOR=$((10#$MINOR))
+            PATCH=$((10#$PATCH + 1))
+            if [ "$PATCH" -gt 99 ]; then
+              MINOR=$((MINOR + 1))
+              PATCH=0
+            fi
+            if [ "$MINOR" -gt 99 ]; then
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+            fi
+            TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          VERSION_NAME="${TAG#v}"
+          echo "Resolved next release version ${TAG} (versionName=${VERSION_NAME}, previous=${LATEST_TAG:-none})."
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
+        if: steps.version.outputs.should_run == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
+        if: steps.version.outputs.should_run == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
-      - name: Resolve version from tag
-        run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION_NAME="${TAG#v}"
-          echo "TAG=${TAG}" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
-
       - name: Decrypt release keystore
+        if: steps.version.outputs.should_run == 'true'
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
           if [ ! -f "keystore/calculator-release.jks.gpg" ]; then
-            echo "::error::Encrypted keystore keystore/calculator-release.jks.gpg not found. Run the Create Release Keystore workflow first."
+            echo "::error::Encrypted keystore keystore/calculator-release.jks.gpg not found."
             exit 1
           fi
           if [ -z "$SIGNING_PASSWORD" ]; then
@@ -58,6 +115,7 @@ jobs:
             keystore/calculator-release.jks.gpg
 
       - name: Build signed release APK
+        if: steps.version.outputs.should_run == 'true'
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/calculator-release.jks
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
@@ -70,6 +128,7 @@ jobs:
           fi
 
       - name: Rename release APK
+        if: steps.version.outputs.should_run == 'true'
         run: |
           set -euo pipefail
           APK_SRC="app/build/outputs/apk/release/app-release.apk"
@@ -79,16 +138,24 @@ jobs:
           fi
           cp "$APK_SRC" "Calculator-${TAG}.apk"
 
-      - name: Publish APK to GitHub Release
+      - name: Create tag and publish GitHub Release
+        if: steps.version.outputs.should_run == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           APK_FILE="Calculator-${TAG}.apk"
+
+          if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            git tag "${TAG}" "${GITHUB_SHA}"
+            git push origin "refs/tags/${TAG}"
+          fi
+
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${APK_FILE}" --clobber
           else
             gh release create "${TAG}" "${APK_FILE}" \
+              --target "${GITHUB_SHA}" \
               --title "Calculator ${TAG}" \
               --generate-notes
           fi
