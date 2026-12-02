@@ -9,6 +9,7 @@ import com.example.BuildConfig
 import com.example.data.history.HistoryEntity
 import com.example.data.history.HistoryRepository
 import com.example.data.settings.AngleUnit
+import com.example.data.settings.AppFont
 import com.example.data.settings.CalculatorSettings
 import com.example.data.settings.HistoryLimit
 import com.example.data.settings.RatesUpdateFrequency
@@ -1280,6 +1281,14 @@ class CalculatorViewModel(
 
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setDynamicColor(enabled) }
+    }
+
+    fun setAppFont(font: AppFont) {
+        viewModelScope.launch { settingsRepository.setAppFont(font) }
+    }
+
+    fun setAppAnimations(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setAppAnimations(enabled) }
     }
 
     fun setKeyAnimations(enabled: Boolean) {

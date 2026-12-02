@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.settings.AngleUnit
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import kotlinx.coroutines.launch
@@ -73,13 +75,14 @@ fun ScientificPad(
 ) {
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current && systemAnimationsEnabled
     val view = LocalView.current
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .let {
-                if (systemAnimationsEnabled) {
+                if (appAnimationsEnabled) {
                     it.animateContentSize(
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioNoBouncy,
@@ -150,7 +153,7 @@ fun ScientificPad(
                     PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.KEY_PRESS)
                     val targetPage = if (pagerState.currentPage == 0) 1 else 0
                     coroutineScope.launch {
-                        if (systemAnimationsEnabled) {
+                        if (appAnimationsEnabled) {
                             pagerState.animateScrollToPage(targetPage)
                         } else {
                             pagerState.scrollToPage(targetPage)
@@ -170,10 +173,7 @@ fun ScientificPad(
                 val selected = pagerState.currentPage == index
                 val dotWidth by animateDpAsState(
                     targetValue = if (selected) 16.dp else 6.dp,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    ),
+                    animationSpec = AppMotion.expressiveSpring(appAnimationsEnabled, dampingRatio = 0.78f, stiffness = 420f),
                     label = "sci_page_dot_width"
                 )
                 val dotColor by animateColorAsState(
@@ -182,12 +182,13 @@ fun ScientificPad(
                     } else {
                         MaterialTheme.colorScheme.outlineVariant
                     },
+                    animationSpec = AppMotion.shortTween(appAnimationsEnabled),
                     label = "sci_page_dot_color"
                 )
                 Box(
                     modifier = Modifier
                         .height(6.dp)
-                        .width(if (systemAnimationsEnabled) dotWidth else if (selected) 16.dp else 6.dp)
+                        .width(if (appAnimationsEnabled) dotWidth else if (selected) 16.dp else 6.dp)
                         .clip(CircleShape)
                         .background(dotColor)
                 )

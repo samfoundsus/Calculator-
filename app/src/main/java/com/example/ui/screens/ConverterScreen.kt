@@ -1,9 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -60,6 +60,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -88,7 +90,9 @@ import com.example.converter.ConverterCategory
 import com.example.converter.ConverterUnit
 import com.example.ui.components.CalculatorKey
 import com.example.ui.components.UnitPickerBottomSheet
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import com.example.ui.util.rememberSystemAnimationsEnabled
@@ -102,17 +106,20 @@ fun ConverterScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     val animateKeys = state.settings.keyAnimations && systemAnimationsEnabled
     val hapticsEnabled = state.settings.hapticsEnabled
     val view = LocalView.current
 
     var pickerTargetField by remember { mutableStateOf<ActiveConverterField?>(null) }
     var swapRotationTarget by remember { mutableFloatStateOf(0f) }
+    var swapCount by remember { mutableIntStateOf(0) }
     val swapRotation by animateFloatAsState(
         targetValue = swapRotationTarget,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
+        animationSpec = AppMotion.expressiveSpring(
+            enabled = appAnimationsEnabled,
+            dampingRatio = 0.78f,
+            stiffness = 420f
         ),
         label = "swap_icon_rotation"
     )
@@ -205,7 +212,11 @@ fun ConverterScreen(
                 }
 
                 // Currency freshness / offline status bar
-                AnimatedVisibility(visible = state.category == ConverterCategory.CURRENCY) {
+                AnimatedVisibility(
+                    visible = state.category == ConverterCategory.CURRENCY,
+                    enter = AppMotion.expandVerticalEnter(appAnimationsEnabled),
+                    exit = AppMotion.shrinkVerticalExit(appAnimationsEnabled)
+                ) {
                     CurrencyStatusRow(
                         isLoading = state.isCurrencyLoading,
                         isOfflineError = state.currencyOfflineError,
@@ -276,6 +287,8 @@ fun ConverterScreen(
                                 isCurrency = state.category == ConverterCategory.CURRENCY,
                                 valueText = state.topDisplayText,
                                 isActive = state.activeField == ActiveConverterField.TOP,
+                                swapCount = swapCount,
+                                isTopCard = true,
                                 evaluatedHint = if (state.activeField == ActiveConverterField.TOP) {
                                     state.evaluatedInputHint
                                 } else {
@@ -296,6 +309,8 @@ fun ConverterScreen(
                                 isCurrency = state.category == ConverterCategory.CURRENCY,
                                 valueText = state.bottomDisplayText,
                                 isActive = state.activeField == ActiveConverterField.BOTTOM,
+                                swapCount = swapCount,
+                                isTopCard = false,
                                 evaluatedHint = if (state.activeField == ActiveConverterField.BOTTOM) {
                                     state.evaluatedInputHint
                                 } else {
@@ -326,6 +341,7 @@ fun ConverterScreen(
                                         CalculatorHapticType.KEY_PRESS
                                     )
                                     swapRotationTarget += 180f
+                                    swapCount++
                                     viewModel.swapUnits()
                                 }
                                 .testTag("converter_swap_button")
@@ -342,7 +358,7 @@ fun ConverterScreen(
                                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier
                                         .size(24.dp)
-                                        .rotate(if (systemAnimationsEnabled) swapRotation else 0f)
+                                        .rotate(if (appAnimationsEnabled) swapRotation else 0f)
                                 )
                             }
                         }
@@ -403,17 +419,31 @@ private fun CompactCategoryChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     val shape = RoundedCornerShape(16.dp)
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "chip_container_color"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "chip_content_color"
+    )
+    val chipScale by animateFloatAsState(
+        targetValue = if (selected) 1.03f else 1f,
+        animationSpec = AppMotion.expressiveSpring(appAnimationsEnabled, dampingRatio = 0.78f, stiffness = 460f),
+        label = "chip_scale"
+    )
     val border = if (selected) {
         null
     } else {
@@ -432,6 +462,10 @@ private fun CompactCategoryChip(
     ) {
         Surface(
             modifier = Modifier
+                .graphicsLayer {
+                    scaleX = if (appAnimationsEnabled) chipScale else 1f
+                    scaleY = if (appAnimationsEnabled) chipScale else 1f
+                }
                 .heightIn(min = 32.dp)
                 .clip(shape),
             shape = shape,
@@ -533,6 +567,8 @@ private fun ConverterFieldCard(
     isCurrency: Boolean,
     valueText: String,
     isActive: Boolean,
+    swapCount: Int,
+    isTopCard: Boolean,
     evaluatedHint: String?,
     unitSelectorTalkBack: String,
     cardTag: String,
@@ -540,21 +576,45 @@ private fun ConverterFieldCard(
     onActivateField: () -> Unit,
     onOpenUnitPicker: () -> Unit
 ) {
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     val scrollState = rememberScrollState()
     LaunchedEffect(valueText) {
-        scrollState.animateScrollTo(scrollState.maxValue)
+        if (appAnimationsEnabled) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        } else {
+            scrollState.scrollTo(scrollState.maxValue)
+        }
     }
 
     val shape = RoundedCornerShape(24.dp)
-    val containerColor = if (isActive) {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+    val containerColor by animateColorAsState(
+        targetValue = if (isActive) {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "converter_card_bg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isActive) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0f)
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "converter_card_border"
+    )
     val border = if (isActive) {
-        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f))
+        BorderStroke(1.5.dp, borderColor)
     } else {
         null
+    }
+
+    var lastNonNullHint by remember { mutableStateOf("") }
+    if (evaluatedHint != null) {
+        lastNonNullHint = evaluatedHint
     }
 
     Surface(
@@ -572,99 +632,137 @@ private fun ConverterFieldCard(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Tappable searchable unit/currency selector pill
-                Surface(
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button, onClick = onOpenUnitPicker)
-                        .testTag(selectorTag)
-                        .semantics { contentDescription = unitSelectorTalkBack },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+            AnimatedContent(
+                targetState = Triple(unit, swapCount, isCurrency),
+                transitionSpec = {
+                    AppMotion.swapFieldTransition(
+                        enabled = appAnimationsEnabled,
+                        fromTop = isTopCard
+                    )
+                },
+                label = "converter_field_swap"
+            ) { (shownUnit, _, shownIsCurrency) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    // Tappable searchable unit/currency selector pill
+                    Surface(
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(role = Role.Button, onClick = onOpenUnitPicker)
+                            .testTag(selectorTag)
+                            .semantics { contentDescription = unitSelectorTalkBack },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
-                        Column {
-                            Text(
-                                text = if (isCurrency) unit.id else unit.symbol,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                            Text(
-                                text = unit.name,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.widthIn(max = 152.dp)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = if (shownIsCurrency) shownUnit.id else shownUnit.symbol,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                                Text(
+                                    text = shownUnit.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 152.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            imageVector = Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(18.dp)
-                        )
                     }
-                }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
-                // Value / expression display
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .horizontalScroll(scrollState),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    val fontSize = when {
-                        valueText.length <= 9 -> 34.sp
-                        valueText.length <= 14 -> 26.sp
-                        else -> 22.sp
-                    }
-                    Text(
-                        text = valueText.ifEmpty { "0" },
-                        style = TextStyle(
-                            fontFamily = OutfitFontFamily,
-                            fontSize = fontSize,
-                            fontWeight = if (isActive) FontWeight.Medium else FontWeight.Normal,
-                            textAlign = TextAlign.End,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = if (valueText.isEmpty()) {
+                    // Value / expression display
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(scrollState),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        val displayString = valueText.ifEmpty { "0" }
+                        val fontSize = when {
+                            valueText.length <= 9 -> 34.sp
+                            valueText.length <= 14 -> 26.sp
+                            else -> 22.sp
+                        }
+                        val valueColor = if (valueText.isEmpty()) {
                             MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
                         } else if (isActive) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
                             MaterialTheme.colorScheme.primary
-                        },
-                        maxLines = 1,
-                        softWrap = false
-                    )
+                        }
+                        val valueStyle = TextStyle(
+                            fontFamily = appFontFamily,
+                            fontSize = fontSize,
+                            fontWeight = if (isActive) FontWeight.Medium else FontWeight.Light,
+                            textAlign = TextAlign.End,
+                            fontFeatureSettings = "tnum"
+                        )
+                        if (isActive) {
+                            Text(
+                                text = displayString,
+                                style = valueStyle,
+                                color = valueColor,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        } else {
+                            AnimatedContent(
+                                targetState = displayString,
+                                transitionSpec = {
+                                    AppMotion.subtleFadeTransition(appAnimationsEnabled)
+                                },
+                                label = "converter_result_text"
+                            ) { animatedValue ->
+                                Text(
+                                    text = animatedValue,
+                                    style = valueStyle,
+                                    color = valueColor,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            if (evaluatedHint != null) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.converter_math_hint, evaluatedHint),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("converter_math_hint")
-                )
+            AnimatedVisibility(
+                visible = evaluatedHint != null,
+                enter = AppMotion.expandVerticalEnter(appAnimationsEnabled),
+                exit = AppMotion.shrinkVerticalExit(appAnimationsEnabled)
+            ) {
+                Column {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.converter_math_hint, evaluatedHint ?: lastNonNullHint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("converter_math_hint")
+                    )
+                }
             }
         }
     }

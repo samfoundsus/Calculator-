@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +55,9 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.math.ExpressionFormatter
 import com.example.tools.StatisticsEngine
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 
@@ -67,6 +70,7 @@ fun StatisticsScreen(
     onOpenModeSwitcher: () -> Unit
 ) {
     val view = LocalView.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     var rawInput by rememberSaveable { mutableStateOf("") }
 
     val parsedValues = remember(rawInput) { StatisticsEngine.parseNumberList(rawInput) }
@@ -183,12 +187,17 @@ fun StatisticsScreen(
                     }
                 }
 
-                if (stats == null) {
-                    Surface(
-                        shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                AnimatedContent(
+                    targetState = stats == null,
+                    transitionSpec = { AppMotion.subtleFadeTransition(appAnimationsEnabled) },
+                    label = "stats_content_state"
+                ) { isEmpty ->
+                    if (isEmpty || stats == null) {
+                        Surface(
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -210,10 +219,11 @@ fun StatisticsScreen(
                             )
                         }
                     }
-                } else {
-                    val fmt = { bd: java.math.BigDecimal ->
-                        ExpressionFormatter.formatForDisplay(bd, decimalPrecision.coerceAtMost(8))
-                    }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            val fmt = { bd: java.math.BigDecimal ->
+                                ExpressionFormatter.formatForDisplay(bd, decimalPrecision.coerceAtMost(8))
+                            }
 
                     // Primary Summary Card (Mean & Median)
                     Surface(
@@ -333,6 +343,8 @@ fun StatisticsScreen(
                             )
                         }
                     }
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -348,6 +360,7 @@ private fun StatRow(
     emphasized: Boolean = false,
     textColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface
 ) {
+    val appFontFamily = LocalAppFontFamily.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -366,7 +379,7 @@ private fun StatRow(
         Text(
             text = value,
             style = TextStyle(
-                fontFamily = OutfitFontFamily,
+                fontFamily = appFontFamily,
                 fontSize = if (emphasized) 22.sp else 18.sp,
                 fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Medium,
                 fontFeatureSettings = "tnum"

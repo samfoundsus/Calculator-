@@ -4,15 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -82,6 +74,9 @@ import com.example.ui.components.ConstantsPickerBottomSheet
 import com.example.ui.components.DisplaySection
 import com.example.ui.components.HistoryBottomSheet
 import com.example.ui.components.ScientificPad
+import com.example.ui.theme.AnimatedDialogContent
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import com.example.ui.util.rememberSystemAnimationsEnabled
@@ -95,6 +90,7 @@ fun CalculatorScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     val effectiveKeyAnimations = state.settings.keyAnimations && systemAnimationsEnabled
 
     val context = LocalContext.current
@@ -176,6 +172,7 @@ fun CalculatorScreen(
                     state = state,
                     animateShape = effectiveKeyAnimations,
                     systemAnimationsEnabled = systemAnimationsEnabled,
+                    appAnimationsEnabled = appAnimationsEnabled,
                     viewModel = viewModel,
                     onModeSwitcherClick = onOpenModeSwitcher,
                     onHistoryClick = { showHistorySheet = true },
@@ -205,8 +202,16 @@ fun CalculatorScreen(
     if (showClearHistoryDialog) {
         AlertDialog(
             onDismissRequest = { showClearHistoryDialog = false },
-            title = { Text(stringResource(R.string.dialog_clear_history_title)) },
-            text = { Text(stringResource(R.string.dialog_clear_history_message)) },
+            title = {
+                AnimatedDialogContent {
+                    Text(stringResource(R.string.dialog_clear_history_title))
+                }
+            },
+            text = {
+                AnimatedDialogContent {
+                    Text(stringResource(R.string.dialog_clear_history_message))
+                }
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -253,6 +258,7 @@ private fun PortraitCalculatorLayout(
     state: CalculatorUiState,
     animateShape: Boolean,
     systemAnimationsEnabled: Boolean,
+    appAnimationsEnabled: Boolean,
     viewModel: CalculatorViewModel,
     onModeSwitcherClick: () -> Unit,
     onHistoryClick: () -> Unit,
@@ -309,7 +315,7 @@ private fun PortraitCalculatorLayout(
             ScientificVerticalHandle(
                 expanded = state.isScientificExpanded,
                 hapticsEnabled = state.settings.hapticsEnabled,
-                animateChevron = systemAnimationsEnabled,
+                animateChevron = appAnimationsEnabled,
                 onToggle = viewModel::toggleScientificExpanded,
                 onSetExpanded = viewModel::setScientificExpanded
             )
@@ -317,26 +323,8 @@ private fun PortraitCalculatorLayout(
             // Smooth sliding Scientific pad
             AnimatedVisibility(
                 visible = state.isScientificExpanded,
-                enter = if (systemAnimationsEnabled) {
-                    expandVertically(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        )
-                    ) + fadeIn()
-                } else {
-                    expandVertically()
-                },
-                exit = if (systemAnimationsEnabled) {
-                    shrinkVertically(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        )
-                    ) + fadeOut()
-                } else {
-                    shrinkVertically()
-                }
+                enter = AppMotion.expandVerticalEnter(appAnimationsEnabled),
+                exit = AppMotion.shrinkVerticalExit(appAnimationsEnabled)
             ) {
                 ScientificPad(
                     angleUnit = state.settings.angleUnit,
@@ -537,10 +525,7 @@ private fun ScientificVerticalHandle(
     val view = LocalView.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = AppMotion.expressiveSpring(animateChevron, dampingRatio = 0.78f, stiffness = 420f),
         label = "scientific_chevron_rotation"
     )
     var cumulativeDrag by remember { mutableFloatStateOf(0f) }
@@ -617,10 +602,7 @@ private fun ScientificHorizontalHandle(
     val view = LocalView.current
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = AppMotion.expressiveSpring(animateChevron, dampingRatio = 0.78f, stiffness = 420f),
         label = "scientific_horizontal_chevron_rotation"
     )
     var cumulativeDrag by remember { mutableFloatStateOf(0f) }

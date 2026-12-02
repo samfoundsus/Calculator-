@@ -1,12 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,10 +68,11 @@ import com.example.converter.BmiCategory
 import com.example.converter.BmiResult
 import com.example.converter.ConverterCatalog
 import com.example.data.settings.UnitSystem
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
-import com.example.ui.util.rememberSystemAnimationsEnabled
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,7 +83,7 @@ fun BmiScreen(
     onOpenModeSwitcher: () -> Unit
 ) {
     val view = LocalView.current
-    val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
 
     var unitSystemKey by rememberSaveable(defaultUnitSystem) { mutableStateOf(defaultUnitSystem.key) }
     val unitSystem = UnitSystem.fromKey(unitSystemKey)
@@ -319,7 +315,7 @@ fun BmiScreen(
                 ) {
                     AnimatedContent(
                         targetState = bmiResult,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        transitionSpec = { AppMotion.subtleFadeTransition(appAnimationsEnabled) },
                         label = "bmi_result_transition"
                     ) { result ->
                         if (result == null) {
@@ -340,7 +336,7 @@ fun BmiScreen(
                             BmiResultContent(
                                 result = result,
                                 unitSystem = unitSystem,
-                                animateIndicator = systemAnimationsEnabled
+                                animateIndicator = appAnimationsEnabled
                             )
                         }
                     }
@@ -416,9 +412,10 @@ private fun BmiResultContent(
     val rawFraction = ((result.bmi.toFloat() - 12f) / (40f - 12f)).coerceIn(0.02f, 0.98f)
     val animatedFraction by animateFloatAsState(
         targetValue = rawFraction,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessLow
+        animationSpec = AppMotion.expressiveSpring(
+            enabled = animateIndicator,
+            dampingRatio = 0.8f,
+            stiffness = 340f
         ),
         label = "bmi_gauge_fraction"
     )
@@ -444,6 +441,7 @@ private fun BmiResultContent(
     val obeseColor = MaterialTheme.colorScheme.error
     val markerRingColor = MaterialTheme.colorScheme.surface
     val markerCoreColor = MaterialTheme.colorScheme.onSurface
+    val appFontFamily = LocalAppFontFamily.current
 
     Column(
         modifier = Modifier
@@ -455,9 +453,9 @@ private fun BmiResultContent(
         Text(
             text = result.formattedBmi,
             style = TextStyle(
-                fontFamily = OutfitFontFamily,
+                fontFamily = appFontFamily,
                 fontSize = 60.sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Light,
                 fontFeatureSettings = "tnum"
             ),
             color = MaterialTheme.colorScheme.onSurface,

@@ -1,11 +1,8 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -25,9 +22,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -35,12 +34,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,7 +50,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -66,10 +67,18 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.math.DomainErrorDetail
 import com.example.math.MathErrorType
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import kotlinx.coroutines.delay
+
+private enum class OverflowMenuAction {
+    SWITCH_MODE,
+    CLEAR_HISTORY,
+    SETTINGS
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -103,9 +112,34 @@ fun DisplaySection(
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val appFontFamily = LocalAppFontFamily.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+
     var overflowExpanded by remember { mutableStateOf(false) }
+    var pendingOverflowAction by remember { mutableStateOf<OverflowMenuAction?>(null) }
+    var isOverflowPopupAttached by remember { mutableStateOf(false) }
+
     val expressionScroll = rememberScrollState()
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+
+    // Execute overflow menu actions only after the DropdownMenu Popup has cleanly dismissed and
+    // detached from WindowManager, preventing Popup-over-Dialog/NavHost focus and z-order freezes.
+    LaunchedEffect(overflowExpanded, isOverflowPopupAttached, pendingOverflowAction) {
+        val action = pendingOverflowAction ?: return@LaunchedEffect
+        if (overflowExpanded) return@LaunchedEffect
+
+        if (isOverflowPopupAttached) {
+            delay(120L)
+        }
+        withFrameNanos { }
+
+        pendingOverflowAction = null
+        when (action) {
+            OverflowMenuAction.SWITCH_MODE -> onModeSwitcherClick()
+            OverflowMenuAction.CLEAR_HISTORY -> onClearHistoryClick()
+            OverflowMenuAction.SETTINGS -> onSettingsClick()
+        }
+    }
 
     // Blinking cursor state: stays solid immediately on edit/tap, stops blinking if system animations are off
     var isCursorVisible by remember { mutableStateOf(true) }
@@ -120,10 +154,14 @@ fun DisplaySection(
     }
 
     // Keep the cursor scrolled cleanly into view whenever expression or cursor position changes
-    LaunchedEffect(formattedExpression, formattedCursorPosition, textLayoutResult) {
+    LaunchedEffect(formattedExpression, formattedCursorPosition, textLayoutResult, appAnimationsEnabled) {
         val layout = textLayoutResult
         if (formattedCursorPosition >= formattedExpression.length) {
-            expressionScroll.animateScrollTo(expressionScroll.maxValue)
+            if (appAnimationsEnabled) {
+                expressionScroll.animateScrollTo(expressionScroll.maxValue)
+            } else {
+                expressionScroll.scrollTo(expressionScroll.maxValue)
+            }
         } else if (layout != null && formattedExpression.isNotEmpty()) {
             val safeOffset = formattedCursorPosition.coerceIn(0, formattedExpression.length)
             val cursorRect = layout.getCursorRect(safeOffset)
@@ -133,14 +171,17 @@ fun DisplaySection(
                 val visibleStart = expressionScroll.value
                 val visibleEnd = visibleStart + viewportWidth
                 val margin = 48
-                when {
-                    cursorX < visibleStart + margin -> {
-                        expressionScroll.animateScrollTo((cursorX - margin).coerceAtLeast(0))
-                    }
-                    cursorX > visibleEnd - margin -> {
-                        expressionScroll.animateScrollTo(
-                            (cursorX - viewportWidth + margin).coerceIn(0, expressionScroll.maxValue)
-                        )
+                val targetScroll = when {
+                    cursorX < visibleStart + margin -> (cursorX - margin).coerceAtLeast(0)
+                    cursorX > visibleEnd - margin ->
+                        (cursorX - viewportWidth + margin).coerceIn(0, expressionScroll.maxValue)
+                    else -> null
+                }
+                if (targetScroll != null) {
+                    if (appAnimationsEnabled) {
+                        expressionScroll.animateScrollTo(targetScroll)
+                    } else {
+                        expressionScroll.scrollTo(targetScroll)
                     }
                 }
             }
@@ -210,6 +251,22 @@ fun DisplaySection(
     }
 
     val cursorColor = MaterialTheme.colorScheme.primary
+    val expressionColor by animateColorAsState(
+        targetValue = if (errorType != null) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "expression_text_color"
+    )
+
+    val triggerOverflowAction: (OverflowMenuAction) -> Unit = { action ->
+        if (overflowExpanded) {
+            overflowExpanded = false
+            pendingOverflowAction = action
+        }
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -237,8 +294,8 @@ fun DisplaySection(
                 Box(contentAlignment = Alignment.CenterStart) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = hasMemory,
-                        enter = if (systemAnimationsEnabled) fadeIn() + scaleIn() else fadeIn(),
-                        exit = if (systemAnimationsEnabled) fadeOut() + scaleOut() else fadeOut()
+                        enter = AppMotion.badgeEnter(appAnimationsEnabled),
+                        exit = AppMotion.badgeExit(appAnimationsEnabled)
                     ) {
                         val memDesc = stringResource(R.string.cd_memory_indicator, memoryDisplayValue)
                         Surface(
@@ -308,7 +365,11 @@ fun DisplaySection(
 
                     Box {
                         IconButton(
-                            onClick = { overflowExpanded = true },
+                            onClick = {
+                                if (!overflowExpanded && pendingOverflowAction == null) {
+                                    overflowExpanded = true
+                                }
+                            },
                             modifier = Modifier.testTag("overflow_menu_button")
                         ) {
                             Icon(
@@ -318,35 +379,58 @@ fun DisplaySection(
                             )
                         }
 
-                        DropdownMenu(
-                            expanded = overflowExpanded,
-                            onDismissRequest = { overflowExpanded = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_switch_mode)) },
-                                onClick = {
-                                    overflowExpanded = false
-                                    onModeSwitcherClick()
-                                },
-                                modifier = Modifier.testTag("menu_switch_mode")
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_clear_history)) },
-                                enabled = hasHistory,
-                                onClick = {
-                                    overflowExpanded = false
-                                    onClearHistoryClick()
-                                },
-                                modifier = Modifier.testTag("menu_clear_history")
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_settings)) },
-                                onClick = {
-                                    overflowExpanded = false
-                                    onSettingsClick()
-                                },
-                                modifier = Modifier.testTag("menu_settings")
-                            )
+                        // When app animations are off, unmount DropdownMenu immediately on dismiss
+                        // so no popup exit animation runs. When enabled, standard M3 DropdownMenu
+                        // pops in and out cleanly and pendingOverflowAction waits for popup detach.
+                        if (appAnimationsEnabled || overflowExpanded) {
+                            DropdownMenu(
+                                expanded = overflowExpanded,
+                                onDismissRequest = { overflowExpanded = false },
+                                shape = RoundedCornerShape(16.dp),
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                            ) {
+                                DisposableEffect(Unit) {
+                                    isOverflowPopupAttached = true
+                                    onDispose {
+                                        isOverflowPopupAttached = false
+                                    }
+                                }
+
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_switch_mode)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.GridView,
+                                            contentDescription = null
+                                        )
+                                    },
+                                    onClick = { triggerOverflowAction(OverflowMenuAction.SWITCH_MODE) },
+                                    modifier = Modifier.testTag("menu_switch_mode")
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_clear_history)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.DeleteSweep,
+                                            contentDescription = null
+                                        )
+                                    },
+                                    enabled = hasHistory,
+                                    onClick = { triggerOverflowAction(OverflowMenuAction.CLEAR_HISTORY) },
+                                    modifier = Modifier.testTag("menu_clear_history")
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_settings)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Settings,
+                                            contentDescription = null
+                                        )
+                                    },
+                                    onClick = { triggerOverflowAction(OverflowMenuAction.SETTINGS) },
+                                    modifier = Modifier.testTag("menu_settings")
+                                )
+                            }
                         }
                     }
                 }
@@ -394,19 +478,15 @@ fun DisplaySection(
                         text = formattedExpression.ifEmpty { " " },
                         onTextLayout = { layout -> textLayoutResult = layout },
                         style = TextStyle(
-                            fontFamily = OutfitFontFamily,
-                            fontWeight = FontWeight.Normal,
+                            fontFamily = appFontFamily,
+                            fontWeight = FontWeight.Light,
                             fontSize = expressionFontSize,
                             lineHeight = expressionFontSize * 1.15f,
                             letterSpacing = (-0.5).sp,
                             textAlign = TextAlign.End,
                             fontFeatureSettings = "tnum"
                         ),
-                        color = if (errorType != null) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
+                        color = expressionColor,
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier
@@ -485,11 +565,29 @@ fun DisplaySection(
                 Box(contentAlignment = Alignment.CenterStart) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = canToggleFraction,
-                        enter = if (systemAnimationsEnabled) fadeIn() + scaleIn() else fadeIn(),
-                        exit = if (systemAnimationsEnabled) fadeOut() + scaleOut() else fadeOut()
+                        enter = AppMotion.badgeEnter(appAnimationsEnabled),
+                        exit = AppMotion.badgeExit(appAnimationsEnabled)
                     ) {
                         val toggleDesc = stringResource(
                             if (showFraction) R.string.cd_toggle_fraction_off else R.string.cd_toggle_fraction_on
+                        )
+                        val chipBg by animateColorAsState(
+                            targetValue = if (showFraction) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            },
+                            animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+                            label = "fraction_chip_bg"
+                        )
+                        val chipFg by animateColorAsState(
+                            targetValue = if (showFraction) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+                            label = "fraction_chip_fg"
                         )
                         Surface(
                             onClick = {
@@ -501,11 +599,7 @@ fun DisplaySection(
                                 onToggleFraction()
                             },
                             shape = RoundedCornerShape(50),
-                            color = if (showFraction) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHighest
-                            },
+                            color = chipBg,
                             border = if (showFraction) {
                                 null
                             } else {
@@ -524,14 +618,10 @@ fun DisplaySection(
                                         R.string.fraction_toggle_to_fraction
                                     }
                                 ),
-                                fontFamily = OutfitFontFamily,
+                                fontFamily = appFontFamily,
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (showFraction) {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                fontWeight = FontWeight.Medium,
+                                color = chipFg,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
                         }
@@ -573,7 +663,7 @@ fun DisplaySection(
                 ) {
                     AnimatedContent(
                         targetState = previewLineText,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        transitionSpec = { AppMotion.resultTextTransition(appAnimationsEnabled) },
                         label = "preview_or_error_transition"
                     ) { textToShow ->
                         val textSize = when {
@@ -591,11 +681,11 @@ fun DisplaySection(
                         Text(
                             text = textToShow,
                             style = TextStyle(
-                                fontFamily = OutfitFontFamily,
+                                fontFamily = appFontFamily,
                                 fontWeight = if (errorText != null || (showFraction && fractionDisplay != null)) {
                                     FontWeight.Medium
                                 } else {
-                                    FontWeight.Normal
+                                    FontWeight.Light
                                 },
                                 fontSize = textSize,
                                 textAlign = TextAlign.End,

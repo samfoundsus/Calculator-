@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.tools.DateAgeCalculator
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AnimatedDialogContent
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import java.time.Instant
@@ -92,6 +96,8 @@ fun DateCalculatorScreen(
     onOpenModeSwitcher: () -> Unit
 ) {
     val view = LocalView.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     val today = remember { LocalDate.now() }
 
     // 0 = Difference between dates, 1 = Add / Subtract
@@ -307,16 +313,22 @@ fun DateCalculatorScreen(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                                 modifier = Modifier.semantics { heading() }
                             )
-                            Text(
-                                text = summaryText,
-                                style = TextStyle(
-                                    fontFamily = OutfitFontFamily,
-                                    fontSize = 28.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFeatureSettings = "tnum"
-                                ),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
+                            AnimatedContent(
+                                targetState = summaryText,
+                                transitionSpec = { AppMotion.resultTextTransition(appAnimationsEnabled) },
+                                label = "date_diff_summary"
+                            ) { animatedSummary ->
+                                Text(
+                                    text = animatedSummary,
+                                    style = TextStyle(
+                                        fontFamily = appFontFamily,
+                                        fontSize = 28.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
                             HorizontalDivider(
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.16f)
                             )
@@ -455,16 +467,22 @@ fun DateCalculatorScreen(
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
                                 modifier = Modifier.semantics { heading() }
                             )
-                            Text(
-                                text = shiftedDate.format(fullDateFormatter),
-                                style = TextStyle(
-                                    fontFamily = OutfitFontFamily,
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFeatureSettings = "tnum"
-                                ),
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
+                            AnimatedContent(
+                                targetState = shiftedDate.format(fullDateFormatter),
+                                transitionSpec = { AppMotion.resultTextTransition(appAnimationsEnabled) },
+                                label = "date_offset_result"
+                            ) { animatedDate ->
+                                Text(
+                                    text = animatedDate,
+                                    style = TextStyle(
+                                        fontFamily = appFontFamily,
+                                        fontSize = 24.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
                         }
                     }
                 }
@@ -559,11 +577,20 @@ internal fun MaterialDatePickerModal(
     }
     val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcMillis)
 
+    var dismissed by remember { mutableStateOf(false) }
+
     DatePickerDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!dismissed) {
+                dismissed = true
+                onDismiss()
+            }
+        },
         confirmButton = {
             TextButton(
                 onClick = {
+                    if (dismissed) return@TextButton
+                    dismissed = true
                     val millis = pickerState.selectedDateMillis
                     if (millis != null) {
                         val picked = Instant.ofEpochMilli(millis)
@@ -579,12 +606,21 @@ internal fun MaterialDatePickerModal(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = {
+                    if (!dismissed) {
+                        dismissed = true
+                        onDismiss()
+                    }
+                }
+            ) {
                 Text(stringResource(R.string.action_cancel))
             }
         }
     ) {
-        DatePicker(state = pickerState)
+        AnimatedDialogContent {
+            DatePicker(state = pickerState)
+        }
     }
 }
 

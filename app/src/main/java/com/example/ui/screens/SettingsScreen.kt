@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Architecture
 import androidx.compose.material.icons.rounded.AttachMoney
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.History
@@ -42,6 +44,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -91,6 +94,7 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.converter.ConverterCatalog
 import com.example.data.settings.AngleUnit
+import com.example.data.settings.AppFont
 import com.example.data.settings.CalculatorSettings
 import com.example.data.settings.HistoryLimit
 import com.example.data.settings.RatesUpdateFrequency
@@ -101,6 +105,10 @@ import com.example.ui.CalculatorViewModel
 import com.example.ui.UpdaterStatusMessage
 import com.example.ui.components.UnitPickerBottomSheet
 import com.example.ui.components.updaterStatusText
+import com.example.ui.theme.AnimatedDialogContent
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.appAnimateItemModifier
 import com.example.ui.util.PlatformCompat
 import com.example.ui.util.rememberSystemAnimationsEnabled
 import com.example.updater.UpdateErrorReason
@@ -132,6 +140,7 @@ fun SettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val updaterState by viewModel.updaterState.collectAsStateWithLifecycle()
     val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     val dynamicColorSupported = remember { PlatformCompat.isDynamicColorSupported() }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -236,11 +245,17 @@ fun SettingsScreen(
                 )
             ) {
                 // --- Section 1: Appearance ---
-                item {
-                    SettingsSectionHeader(stringResource(R.string.settings_section_appearance))
+                item(key = "header_appearance") {
+                    SettingsSectionHeader(
+                        title = stringResource(R.string.settings_section_appearance),
+                        modifier = appAnimateItemModifier(appAnimationsEnabled)
+                    )
                 }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item(key = "group_appearance") {
+                    Column(
+                        modifier = appAnimateItemModifier(appAnimationsEnabled),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         val themeLabel = when (settings.themeMode) {
                             ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
                             ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
@@ -270,6 +285,27 @@ fun SettingsScreen(
                             onCheckedChange = viewModel::setDynamicColor
                         )
 
+                        SettingsFontCard(
+                            appFont = settings.appFont,
+                            position = CardGroupPosition.MIDDLE,
+                            onSelectFont = viewModel::setAppFont
+                        )
+
+                        SettingsSwitchCard(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = stringResource(R.string.settings_app_animations_title),
+                            subtitle = if (systemAnimationsEnabled) {
+                                stringResource(R.string.settings_app_animations_subtitle)
+                            } else {
+                                stringResource(R.string.settings_app_animations_system_off)
+                            },
+                            checked = settings.appAnimations && systemAnimationsEnabled,
+                            enabled = systemAnimationsEnabled,
+                            position = CardGroupPosition.MIDDLE,
+                            testTag = "setting_app_animations",
+                            onCheckedChange = viewModel::setAppAnimations
+                        )
+
                         SettingsSwitchCard(
                             icon = Icons.Rounded.Animation,
                             title = stringResource(R.string.settings_key_animations_title),
@@ -287,14 +323,20 @@ fun SettingsScreen(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(24.dp)) }
+                item(key = "spacer_appearance") { Spacer(modifier = Modifier.height(24.dp)) }
 
                 // --- Section 2: Calculator ---
-                item {
-                    SettingsSectionHeader(stringResource(R.string.settings_section_calculator))
+                item(key = "header_calculator") {
+                    SettingsSectionHeader(
+                        title = stringResource(R.string.settings_section_calculator),
+                        modifier = appAnimateItemModifier(appAnimationsEnabled)
+                    )
                 }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item(key = "group_calculator") {
+                    Column(
+                        modifier = appAnimateItemModifier(appAnimationsEnabled),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         SettingsSwitchCard(
                             icon = Icons.Rounded.Vibration,
                             title = stringResource(R.string.settings_haptics_title),
@@ -339,14 +381,20 @@ fun SettingsScreen(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(24.dp)) }
+                item(key = "spacer_calculator") { Spacer(modifier = Modifier.height(24.dp)) }
 
                 // --- Section 3: Converters ---
-                item {
-                    SettingsSectionHeader(stringResource(R.string.settings_section_converters))
+                item(key = "header_converters") {
+                    SettingsSectionHeader(
+                        title = stringResource(R.string.settings_section_converters),
+                        modifier = appAnimateItemModifier(appAnimationsEnabled)
+                    )
                 }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item(key = "group_converters") {
+                    Column(
+                        modifier = appAnimateItemModifier(appAnimationsEnabled),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         val currencyName = remember(settings.defaultCurrency) {
                             ConverterCatalog.popularCurrencies
                                 .firstOrNull { it.id == settings.defaultCurrency }
@@ -385,14 +433,20 @@ fun SettingsScreen(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(24.dp)) }
+                item(key = "spacer_converters") { Spacer(modifier = Modifier.height(24.dp)) }
 
                 // --- Section 4: Updates ---
-                item {
-                    SettingsSectionHeader(stringResource(R.string.settings_section_updates))
+                item(key = "header_updates") {
+                    SettingsSectionHeader(
+                        title = stringResource(R.string.settings_section_updates),
+                        modifier = appAnimateItemModifier(appAnimationsEnabled)
+                    )
                 }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item(key = "group_updates") {
+                    Column(
+                        modifier = appAnimateItemModifier(appAnimationsEnabled),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         SettingsInfoCard(
                             icon = Icons.Rounded.Info,
                             title = stringResource(R.string.settings_version_title),
@@ -460,14 +514,20 @@ fun SettingsScreen(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(24.dp)) }
+                item(key = "spacer_updates") { Spacer(modifier = Modifier.height(24.dp)) }
 
-                // --- Section 4: About ---
-                item {
-                    SettingsSectionHeader(stringResource(R.string.settings_section_about))
+                // --- Section 5: About ---
+                item(key = "header_about") {
+                    SettingsSectionHeader(
+                        title = stringResource(R.string.settings_section_about),
+                        modifier = appAnimateItemModifier(appAnimationsEnabled)
+                    )
                 }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                item(key = "group_about") {
+                    Column(
+                        modifier = appAnimateItemModifier(appAnimationsEnabled),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         SettingsNavigationCard(
                             icon = Icons.Rounded.PrivacyTip,
                             title = stringResource(R.string.settings_privacy_title),
@@ -475,6 +535,14 @@ fun SettingsScreen(
                             position = CardGroupPosition.TOP,
                             testTag = "setting_privacy_policy",
                             onClick = { showPrivacyDialog = true }
+                        )
+
+                        SettingsInfoCard(
+                            icon = Icons.Rounded.TextFields,
+                            title = stringResource(R.string.settings_about_font_title),
+                            subtitle = stringResource(R.string.settings_about_font_subtitle),
+                            position = CardGroupPosition.MIDDLE,
+                            testTag = "setting_about_font"
                         )
 
                         SettingsNavigationCard(
@@ -513,21 +581,23 @@ fun SettingsScreen(
             onDismissRequest = { showThemeDialog = false },
             title = { Text(stringResource(R.string.settings_theme_title)) },
             text = {
-                Column {
-                    val options = listOf(
-                        ThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
-                        ThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
-                        ThemeMode.DARK to stringResource(R.string.settings_theme_dark)
-                    )
-                    options.forEach { (mode, label) ->
-                        DialogRadioRow(
-                            label = label,
-                            selected = settings.themeMode == mode,
-                            onSelect = {
-                                viewModel.setThemeMode(mode)
-                                showThemeDialog = false
-                            }
+                AnimatedDialogContent {
+                    Column {
+                        val options = listOf(
+                            ThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
+                            ThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
+                            ThemeMode.DARK to stringResource(R.string.settings_theme_dark)
                         )
+                        options.forEach { (mode, label) ->
+                            DialogRadioRow(
+                                label = label,
+                                selected = settings.themeMode == mode,
+                                onSelect = {
+                                    viewModel.setThemeMode(mode)
+                                    showThemeDialog = false
+                                }
+                            )
+                        }
                     }
                 }
             },
@@ -554,32 +624,34 @@ fun SettingsScreen(
             onDismissRequest = { showPrecisionDialog = false },
             title = { Text(stringResource(R.string.settings_precision_dialog_title)) },
             text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.settings_precision_subtitle, sliderValue),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.settings_precision_preview, piSample),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Slider(
-                        value = sliderValue.toFloat(),
-                        onValueChange = {
-                            val next = it.roundToInt()
-                            sliderValue = next
-                            viewModel.setDecimalPrecision(next)
-                        },
-                        valueRange = CalculatorSettings.MIN_DECIMAL_PRECISION.toFloat()..
-                            CalculatorSettings.MAX_DECIMAL_PRECISION.toFloat(),
-                        steps = CalculatorSettings.MAX_DECIMAL_PRECISION -
-                            CalculatorSettings.MIN_DECIMAL_PRECISION - 1,
-                        modifier = Modifier.testTag("decimal_precision_slider")
-                    )
+                AnimatedDialogContent {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.settings_precision_subtitle, sliderValue),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.settings_precision_preview, piSample),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Slider(
+                            value = sliderValue.toFloat(),
+                            onValueChange = {
+                                val next = it.roundToInt()
+                                sliderValue = next
+                                viewModel.setDecimalPrecision(next)
+                            },
+                            valueRange = CalculatorSettings.MIN_DECIMAL_PRECISION.toFloat()..
+                                CalculatorSettings.MAX_DECIMAL_PRECISION.toFloat(),
+                            steps = CalculatorSettings.MAX_DECIMAL_PRECISION -
+                                CalculatorSettings.MIN_DECIMAL_PRECISION - 1,
+                            modifier = Modifier.testTag("decimal_precision_slider")
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -595,19 +667,21 @@ fun SettingsScreen(
             onDismissRequest = { showHistoryLimitDialog = false },
             title = { Text(stringResource(R.string.settings_history_size_title)) },
             text = {
-                Column {
-                    HistoryLimit.entries.forEach { limit ->
-                        val label = limit.maxEntries?.let {
-                            stringResource(R.string.settings_history_size_entries, it)
-                        } ?: stringResource(R.string.settings_history_size_unlimited)
-                        DialogRadioRow(
-                            label = label,
-                            selected = settings.historyLimit == limit,
-                            onSelect = {
-                                viewModel.setHistoryLimit(limit)
-                                showHistoryLimitDialog = false
-                            }
-                        )
+                AnimatedDialogContent {
+                    Column {
+                        HistoryLimit.entries.forEach { limit ->
+                            val label = limit.maxEntries?.let {
+                                stringResource(R.string.settings_history_size_entries, it)
+                            } ?: stringResource(R.string.settings_history_size_unlimited)
+                            DialogRadioRow(
+                                label = label,
+                                selected = settings.historyLimit == limit,
+                                onSelect = {
+                                    viewModel.setHistoryLimit(limit)
+                                    showHistoryLimitDialog = false
+                                }
+                            )
+                        }
                     }
                 }
             },
@@ -638,22 +712,24 @@ fun SettingsScreen(
             onDismissRequest = { showRatesFrequencyDialog = false },
             title = { Text(stringResource(R.string.settings_rates_frequency_title)) },
             text = {
-                Column {
-                    val options = listOf(
-                        RatesUpdateFrequency.ALWAYS to stringResource(R.string.settings_rates_freq_always),
-                        RatesUpdateFrequency.HOURS_6 to stringResource(R.string.settings_rates_freq_6h),
-                        RatesUpdateFrequency.DAILY to stringResource(R.string.settings_rates_freq_daily),
-                        RatesUpdateFrequency.MANUAL to stringResource(R.string.settings_rates_freq_manual)
-                    )
-                    options.forEach { (freq, label) ->
-                        DialogRadioRow(
-                            label = label,
-                            selected = settings.ratesUpdateFrequency == freq,
-                            onSelect = {
-                                viewModel.setRatesUpdateFrequency(freq)
-                                showRatesFrequencyDialog = false
-                            }
+                AnimatedDialogContent {
+                    Column {
+                        val options = listOf(
+                            RatesUpdateFrequency.ALWAYS to stringResource(R.string.settings_rates_freq_always),
+                            RatesUpdateFrequency.HOURS_6 to stringResource(R.string.settings_rates_freq_6h),
+                            RatesUpdateFrequency.DAILY to stringResource(R.string.settings_rates_freq_daily),
+                            RatesUpdateFrequency.MANUAL to stringResource(R.string.settings_rates_freq_manual)
                         )
+                        options.forEach { (freq, label) ->
+                            DialogRadioRow(
+                                label = label,
+                                selected = settings.ratesUpdateFrequency == freq,
+                                onSelect = {
+                                    viewModel.setRatesUpdateFrequency(freq)
+                                    showRatesFrequencyDialog = false
+                                }
+                            )
+                        }
                     }
                 }
             },
@@ -686,17 +762,19 @@ fun SettingsScreen(
                 Text("${stringResource(R.string.settings_changelog_title)} ($displayVersion)")
             },
             text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 280.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        text = changelogBody,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                AnimatedDialogContent {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 280.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Text(
+                            text = changelogBody,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -712,17 +790,19 @@ fun SettingsScreen(
             onDismissRequest = { showPrivacyDialog = false },
             title = { Text(stringResource(R.string.settings_privacy_title)) },
             text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 320.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        text = stringResource(R.string.privacy_policy_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                AnimatedDialogContent {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 320.dp)
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Text(
+                            text = stringResource(R.string.privacy_policy_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -735,12 +815,15 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsSectionHeader(title: String) {
+private fun SettingsSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier
+) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
+        modifier = modifier
             .padding(start = 16.dp, bottom = 8.dp, top = 4.dp)
             .semantics { heading() }
     )
@@ -787,11 +870,18 @@ private fun SettingsNavigationCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                val animationsEnabled = LocalAppAnimationsEnabled.current
+                AnimatedContent(
+                    targetState = subtitle,
+                    transitionSpec = { AppMotion.subtleFadeTransition(animationsEnabled) },
+                    label = "settings_nav_subtitle"
+                ) { text ->
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             if (trailingContent != null) {
                 Spacer(modifier = Modifier.width(12.dp))
@@ -1076,6 +1166,87 @@ private fun SettingsUnitSystemCard(
                             count = options.size
                         ),
                         modifier = Modifier.testTag("default_units_${system.key}")
+                    ) {
+                        Text(label)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsFontCard(
+    appFont: AppFont,
+    position: CardGroupPosition,
+    onSelectFont: (AppFont) -> Unit
+) {
+    val shape = groupedCardShape(position)
+    val animationsEnabled = LocalAppAnimationsEnabled.current
+    val subtitle = stringResource(
+        if (appFont == AppFont.APP_FONT) {
+            R.string.settings_font_app_subtitle
+        } else {
+            R.string.settings_font_system_subtitle
+        }
+    )
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("setting_font"),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.TextFields,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_font_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    AnimatedContent(
+                        targetState = subtitle,
+                        transitionSpec = { AppMotion.subtleFadeTransition(animationsEnabled) },
+                        label = "settings_font_subtitle"
+                    ) { text ->
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val options = listOf(
+                    AppFont.APP_FONT to stringResource(R.string.settings_font_app),
+                    AppFont.SYSTEM to stringResource(R.string.settings_font_system)
+                )
+                options.forEachIndexed { index, (font, label) ->
+                    SegmentedButton(
+                        selected = appFont == font,
+                        onClick = { onSelectFont(font) },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = options.size
+                        ),
+                        modifier = Modifier.testTag("font_option_${font.key}")
                     ) {
                         Text(label)
                     }

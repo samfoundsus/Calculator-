@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +52,13 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.math.ScientificConstant
 import com.example.math.ScientificConstants
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
+import com.example.ui.theme.appAnimateItemModifier
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,8 +68,12 @@ fun ConstantsPickerBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val coroutineScope = rememberCoroutineScope()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     val view = LocalView.current
     var query by remember { mutableStateOf("") }
+    var isDismissing by remember { mutableStateOf(false) }
 
     val resolvedNames = ScientificConstants.all.associateWith { stringResource(it.nameResId) }
     val filtered = remember(query, resolvedNames) {
@@ -80,8 +90,30 @@ fun ConstantsPickerBottomSheet(
         }
     }
 
+    val closeAndSelect: (ScientificConstant) -> Unit = { constant ->
+        if (!isDismissing) {
+            isDismissing = true
+            if (appAnimationsEnabled) {
+                coroutineScope.launch {
+                    try {
+                        sheetState.hide()
+                    } finally {
+                        onSelectConstant(constant)
+                    }
+                }
+            } else {
+                onSelectConstant(constant)
+            }
+        }
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!isDismissing) {
+                isDismissing = true
+                onDismiss()
+            }
+        },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
@@ -118,7 +150,11 @@ fun ConstantsPickerBottomSheet(
                     )
                 },
                 trailingIcon = {
-                    if (query.isNotEmpty()) {
+                    AnimatedVisibility(
+                        visible = query.isNotEmpty(),
+                        enter = AppMotion.badgeEnter(appAnimationsEnabled),
+                        exit = AppMotion.badgeExit(appAnimationsEnabled)
+                    ) {
                         IconButton(onClick = { query = "" }) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
@@ -177,15 +213,16 @@ fun ConstantsPickerBottomSheet(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .then(appAnimateItemModifier(appAnimationsEnabled))
                                 .defaultMinSize(minHeight = 56.dp)
                                 .clip(RoundedCornerShape(18.dp))
-                                .clickable(role = Role.Button) {
+                                .clickable(role = Role.Button, enabled = !isDismissing) {
                                     PlatformCompat.performHaptic(
                                         view,
                                         hapticsEnabled,
                                         CalculatorHapticType.KEY_PRESS
                                     )
-                                    onSelectConstant(constant)
+                                    closeAndSelect(constant)
                                 }
                                 .testTag("constant_item_${constant.id}")
                                 .semantics { contentDescription = itemDesc },
@@ -209,7 +246,7 @@ fun ConstantsPickerBottomSheet(
                                     ) {
                                         Text(
                                             text = constant.symbol,
-                                            fontFamily = OutfitFontFamily,
+                                            fontFamily = appFontFamily,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -232,7 +269,7 @@ fun ConstantsPickerBottomSheet(
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = valueWithUnit,
-                                        fontFamily = OutfitFontFamily,
+                                        fontFamily = appFontFamily,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 2,

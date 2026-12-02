@@ -29,6 +29,7 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.ui.DownloadProgressState
 import com.example.ui.UpdaterStatusMessage
+import com.example.ui.theme.AnimatedDialogContent
 import com.example.updater.GitHubReleaseInfo
 import com.example.updater.UpdateErrorReason
 
@@ -58,7 +59,8 @@ fun UpdateAvailableDialog(
             )
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            AnimatedDialogContent {
+                Column(modifier = Modifier.fillMaxWidth()) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer
@@ -151,6 +153,7 @@ fun UpdateAvailableDialog(
                     }
                 }
             }
+            }
         },
         confirmButton = {
             Button(
@@ -205,11 +208,13 @@ fun InstallPermissionExplanationDialog(
             )
         },
         text = {
-            Text(
-                text = stringResource(R.string.update_install_permission_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            AnimatedDialogContent {
+                Text(
+                    text = stringResource(R.string.update_install_permission_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         },
         confirmButton = {
             Button(

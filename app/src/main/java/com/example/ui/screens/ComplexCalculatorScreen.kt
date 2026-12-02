@@ -3,6 +3,7 @@ package com.example.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -78,7 +79,9 @@ import com.example.tools.ComplexErrorType
 import com.example.tools.ComplexEvalResult
 import com.example.tools.ComplexNumber
 import com.example.ui.components.CalculatorKey
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import com.example.ui.util.rememberSystemAnimationsEnabled
@@ -377,6 +380,8 @@ private fun ComplexDisplayPanel(
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     val exprScroll = rememberScrollState()
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var cursorVisible by remember { mutableStateOf(true) }
@@ -441,8 +446,9 @@ private fun ComplexDisplayPanel(
                         text = expression.ifEmpty { " " },
                         onTextLayout = { textLayout = it },
                         style = TextStyle(
-                            fontFamily = OutfitFontFamily,
+                            fontFamily = appFontFamily,
                             fontSize = exprFont,
+                            fontWeight = FontWeight.Light,
                             fontFeatureSettings = "tnum"
                         ),
                         color = if (errorText != null) {
@@ -533,17 +539,23 @@ private fun ComplexDisplayPanel(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Text(
-                        text = rectText ?: "0",
-                        style = TextStyle(
-                            fontFamily = OutfitFontFamily,
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.End
-                    )
+                    AnimatedContent(
+                        targetState = rectText ?: "0",
+                        transitionSpec = { AppMotion.subtleFadeTransition(appAnimationsEnabled) },
+                        label = "complex_rect_text"
+                    ) { animatedRect ->
+                        Text(
+                            text = animatedRect,
+                            style = TextStyle(
+                                fontFamily = appFontFamily,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.End
+                        )
+                    }
                 }
 
                 // Polar form (magnitude ∠ angle)
@@ -575,17 +587,23 @@ private fun ComplexDisplayPanel(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Text(
-                        text = polarText ?: "0 ∠ 0°",
-                        style = TextStyle(
-                            fontFamily = OutfitFontFamily,
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.Medium,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.End
-                    )
+                    AnimatedContent(
+                        targetState = polarText ?: "0 ∠ 0°",
+                        transitionSpec = { AppMotion.subtleFadeTransition(appAnimationsEnabled) },
+                        label = "complex_polar_text"
+                    ) { animatedPolar ->
+                        Text(
+                            text = animatedPolar,
+                            style = TextStyle(
+                                fontFamily = appFontFamily,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Medium,
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.End
+                        )
+                    }
                 }
             }
         }

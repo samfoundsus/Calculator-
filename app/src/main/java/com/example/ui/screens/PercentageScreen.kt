@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +68,9 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.math.ExpressionFormatter
 import com.example.tools.PercentageTools
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import java.math.BigDecimal
@@ -483,10 +487,11 @@ fun PercentageScreen(
                                                     contentDescription = stringResource(R.string.cd_decrease_people)
                                                 )
                                             }
+                                            val appFontFamily = LocalAppFontFamily.current
                                             Text(
                                                 text = peopleCount.toString(),
                                                 style = TextStyle(
-                                                    fontFamily = OutfitFontFamily,
+                                                    fontFamily = appFontFamily,
                                                     fontSize = 22.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     fontFeatureSettings = "tnum"
@@ -556,7 +561,27 @@ private fun AccessiblePillChip(
     tag: String,
     onClick: () -> Unit
 ) {
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     val shape = RoundedCornerShape(16.dp)
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "pct_chip_bg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+        label = "pct_chip_fg"
+    )
+
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 48.dp)
@@ -568,11 +593,7 @@ private fun AccessiblePillChip(
         Surface(
             modifier = Modifier.heightIn(min = 34.dp),
             shape = shape,
-            color = if (selected) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
+            color = containerColor,
             border = if (selected) {
                 null
             } else {
@@ -586,11 +607,7 @@ private fun AccessiblePillChip(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    color = contentColor
                 )
             }
         }
@@ -604,6 +621,9 @@ private fun PercentResultCard(
     secondaryLines: List<String> = emptyList(),
     tag: String
 ) {
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
+
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -623,16 +643,22 @@ private fun PercentResultCard(
                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
                 modifier = Modifier.semantics { heading() }
             )
-            Text(
-                text = primaryValue,
-                style = TextStyle(
-                    fontFamily = OutfitFontFamily,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFeatureSettings = "tnum"
-                ),
-                color = MaterialTheme.colorScheme.onTertiaryContainer
-            )
+            AnimatedContent(
+                targetState = primaryValue,
+                transitionSpec = { AppMotion.resultTextTransition(appAnimationsEnabled) },
+                label = "pct_primary_value"
+            ) { animatedValue ->
+                Text(
+                    text = animatedValue,
+                    style = TextStyle(
+                        fontFamily = appFontFamily,
+                        fontSize = 36.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                )
+            }
             if (secondaryLines.isNotEmpty()) {
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.16f)

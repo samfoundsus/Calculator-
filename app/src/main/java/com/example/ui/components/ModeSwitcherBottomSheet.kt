@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,8 +48,12 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.navigation.AppMode
 import com.example.ui.navigation.AppModeGroup
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.appAnimateItemModifier
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,7 +64,10 @@ fun ModeSwitcherBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val coroutineScope = rememberCoroutineScope()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     val view = LocalView.current
+    var isDismissing by remember { mutableStateOf(false) }
 
     val groupedModes = remember {
         AppModeGroup.entries.map { group ->
@@ -63,8 +75,32 @@ fun ModeSwitcherBottomSheet(
         }
     }
 
+    val closeAndRun: (AppMode) -> Unit = { mode ->
+        if (!isDismissing) {
+            isDismissing = true
+            if (appAnimationsEnabled) {
+                coroutineScope.launch {
+                    try {
+                        sheetState.hide()
+                    } finally {
+                        onDismiss()
+                        onSelectMode(mode)
+                    }
+                }
+            } else {
+                onDismiss()
+                onSelectMode(mode)
+            }
+        }
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!isDismissing) {
+                isDismissing = true
+                onDismiss()
+            }
+        },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -99,6 +135,7 @@ fun ModeSwitcherBottomSheet(
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
+                                .then(appAnimateItemModifier(appAnimationsEnabled))
                                 .padding(
                                     start = 4.dp,
                                     top = if (groupIndex == 0) 2.dp else 10.dp,
@@ -112,18 +149,26 @@ fun ModeSwitcherBottomSheet(
                     items(modes, key = { it.route }) { mode ->
                         val isSelected = mode == currentMode
                         val cardShape = RoundedCornerShape(22.dp)
-                        val containerColor = if (isSelected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
-                        }
-                        val contentColor = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
+                        val containerColor by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                            animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+                            label = "mode_card_bg"
+                        )
+                        val contentColor by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+                            label = "mode_card_fg"
+                        )
                         val subtitleColor = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            contentColor.copy(alpha = 0.85f)
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         }
@@ -131,15 +176,16 @@ fun ModeSwitcherBottomSheet(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .then(appAnimateItemModifier(appAnimationsEnabled))
                                 .clip(cardShape)
                                 .semantics(mergeDescendants = true) { selected = isSelected }
-                                .clickable(role = Role.Button) {
+                                .clickable(role = Role.Button, enabled = !isDismissing) {
                                     PlatformCompat.performHaptic(
                                         view,
                                         hapticsEnabled,
                                         CalculatorHapticType.KEY_PRESS
                                     )
-                                    onSelectMode(mode)
+                                    closeAndRun(mode)
                                 }
                                 .testTag("mode_card_${mode.route}"),
                             shape = cardShape,

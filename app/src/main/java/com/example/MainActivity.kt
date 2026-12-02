@@ -7,10 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +40,7 @@ import com.example.ui.screens.PercentageScreen
 import com.example.ui.screens.ProgrammerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StatisticsScreen
+import com.example.ui.theme.AppMotion
 import com.example.ui.theme.CalculatorTheme
 import com.example.ui.util.rememberSystemAnimationsEnabled
 import com.example.updater.ApkInstallManager
@@ -85,6 +82,7 @@ private fun CalculatorApp(
     val settings by calculatorViewModel.settings.collectAsStateWithLifecycle()
     val updaterState by calculatorViewModel.updaterState.collectAsStateWithLifecycle()
     val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
+    val effectiveAppAnimations = settings.appAnimations && systemAnimationsEnabled
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val context = LocalContext.current
@@ -129,53 +127,62 @@ private fun CalculatorApp(
 
     val navigateToMode: (AppMode) -> Unit = { targetMode ->
         showModeSwitcher = false
-        if (targetMode == AppMode.CALCULATOR) {
-            navController.popBackStack(AppMode.CALCULATOR.route, inclusive = false)
-        } else {
-            navController.navigate(targetMode.route) {
-                // Keep Calculator as the single home destination beneath any mode
-                popUpTo(AppMode.CALCULATOR.route) { inclusive = false }
-                launchSingleTop = true
+        val currentRoute = navController.currentDestination?.route
+        if (currentRoute != targetMode.route) {
+            if (targetMode == AppMode.CALCULATOR) {
+                navController.popBackStack(AppMode.CALCULATOR.route, inclusive = false)
+            } else {
+                navController.navigate(targetMode.route) {
+                    // Keep Calculator as the single home destination beneath any mode
+                    popUpTo(AppMode.CALCULATOR.route) { inclusive = false }
+                    launchSingleTop = true
+                }
             }
         }
     }
 
     val returnToCalculator: () -> Unit = {
-        navController.popBackStack(AppMode.CALCULATOR.route, inclusive = false)
+        if (navController.currentDestination?.route != AppMode.CALCULATOR.route) {
+            navController.popBackStack(AppMode.CALCULATOR.route, inclusive = false)
+        }
     }
 
     CalculatorTheme(
         themeMode = settings.themeMode,
-        dynamicColor = settings.dynamicColor
+        dynamicColor = settings.dynamicColor,
+        appFont = settings.appFont,
+        appAnimationsEnabled = effectiveAppAnimations
     ) {
-        val duration = if (systemAnimationsEnabled) 260 else 0
-
         NavHost(
             navController = navController,
             startDestination = AppMode.CALCULATOR.route,
             enterTransition = {
-                slideIntoContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                    animationSpec = tween(duration)
-                ) + fadeIn(animationSpec = tween(duration))
+                if (targetState.destination.route == ROUTE_SETTINGS) {
+                    AppMotion.sharedAxisEnter(effectiveAppAnimations)
+                } else {
+                    AppMotion.fadeThroughEnter(effectiveAppAnimations)
+                }
             },
             exitTransition = {
-                slideOutOfContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                    animationSpec = tween(duration)
-                ) + fadeOut(animationSpec = tween(duration))
+                if (targetState.destination.route == ROUTE_SETTINGS) {
+                    AppMotion.sharedAxisExit(effectiveAppAnimations)
+                } else {
+                    AppMotion.fadeThroughExit(effectiveAppAnimations)
+                }
             },
             popEnterTransition = {
-                slideIntoContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.End,
-                    animationSpec = tween(duration)
-                ) + fadeIn(animationSpec = tween(duration))
+                if (initialState.destination.route == ROUTE_SETTINGS) {
+                    AppMotion.sharedAxisPopEnter(effectiveAppAnimations)
+                } else {
+                    AppMotion.fadeThroughEnter(effectiveAppAnimations)
+                }
             },
             popExitTransition = {
-                slideOutOfContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.End,
-                    animationSpec = tween(duration)
-                ) + fadeOut(animationSpec = tween(duration))
+                if (initialState.destination.route == ROUTE_SETTINGS) {
+                    AppMotion.sharedAxisPopExit(effectiveAppAnimations)
+                } else {
+                    AppMotion.sharedAxisPopExit(effectiveAppAnimations)
+                }
             }
         ) {
             composable(AppMode.CALCULATOR.route) {
@@ -183,8 +190,10 @@ private fun CalculatorApp(
                     viewModel = calculatorViewModel,
                     onOpenModeSwitcher = { showModeSwitcher = true },
                     onOpenSettings = {
-                        navController.navigate(ROUTE_SETTINGS) {
-                            launchSingleTop = true
+                        if (navController.currentDestination?.route != ROUTE_SETTINGS) {
+                            navController.navigate(ROUTE_SETTINGS) {
+                                launchSingleTop = true
+                            }
                         }
                     }
                 )

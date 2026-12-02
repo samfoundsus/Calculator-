@@ -43,7 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 
@@ -162,7 +162,7 @@ fun CalculatorKey(
                 Text(
                     text = label,
                     style = TextStyle(
-                        fontFamily = OutfitFontFamily,
+                        fontFamily = LocalAppFontFamily.current,
                         fontWeight = fontWeight,
                         fontSize = safeFontSize,
                         textAlign = TextAlign.Center,

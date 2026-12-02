@@ -24,6 +24,8 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val APP_FONT = stringPreferencesKey("app_font")
+        val APP_ANIMATIONS = booleanPreferencesKey("app_animations")
         val KEY_ANIMATIONS = booleanPreferencesKey("key_animations")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         val DECIMAL_PRECISION = intPreferencesKey("decimal_precision")
@@ -67,6 +69,8 @@ class SettingsRepository(private val context: Context) {
             CalculatorSettings(
                 themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
                 dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
+                appFont = AppFont.fromKey(prefs[Keys.APP_FONT]),
+                appAnimations = prefs[Keys.APP_ANIMATIONS] ?: true,
                 keyAnimations = prefs[Keys.KEY_ANIMATIONS] ?: true,
                 hapticsEnabled = prefs[Keys.HAPTICS_ENABLED] ?: true,
                 decimalPrecision = (prefs[Keys.DECIMAL_PRECISION]
@@ -102,6 +106,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDynamicColor(enabled: Boolean) {
         context.calculatorSettingsDataStore.edit { prefs ->
             prefs[Keys.DYNAMIC_COLOR] = enabled
+        }
+    }
+
+    suspend fun setAppFont(font: AppFont) {
+        context.calculatorSettingsDataStore.edit { prefs ->
+            prefs[Keys.APP_FONT] = font.key
+        }
+    }
+
+    suspend fun setAppAnimations(enabled: Boolean) {
+        context.calculatorSettingsDataStore.edit { prefs ->
+            prefs[Keys.APP_ANIMATIONS] = enabled
         }
     }
 

@@ -56,9 +56,21 @@ enum class RatesUpdateFrequency(val key: String, val intervalMillis: Long?) {
     }
 }
 
+enum class AppFont(val key: String) {
+    APP_FONT("google_sans"),
+    SYSTEM("system");
+
+    companion object {
+        fun fromKey(key: String?): AppFont =
+            entries.firstOrNull { it.key == key } ?: APP_FONT
+    }
+}
+
 data class CalculatorSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    val appFont: AppFont = AppFont.APP_FONT,
+    val appAnimations: Boolean = true,
     val keyAnimations: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val decimalPrecision: Int = DEFAULT_DECIMAL_PRECISION,

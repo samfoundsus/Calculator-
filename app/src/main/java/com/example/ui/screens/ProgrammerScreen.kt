@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,9 @@ import com.example.tools.NumberBase
 import com.example.tools.ProgrammerEngine
 import com.example.tools.ProgrammerOp
 import com.example.ui.components.CalculatorKey
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import com.example.ui.util.rememberSystemAnimationsEnabled
@@ -332,6 +335,8 @@ private fun ProgrammerDisplayCard(
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -360,14 +365,19 @@ private fun ProgrammerDisplayCard(
                 val formatted = ProgrammerEngine.formatGrouped(currentValue, base)
                 val desc = stringResource(R.string.cd_programmer_base_row, base.label, formatted)
                 val scroll = rememberScrollState()
-
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) {
+                val rowBg by animateColorAsState(
+                    targetValue = if (isSelected) {
                         MaterialTheme.colorScheme.secondaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerLow
                     },
+                    animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+                    label = "prog_base_bg_${base.label}"
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = rowBg,
                     modifier = Modifier
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 48.dp)
@@ -409,7 +419,7 @@ private fun ProgrammerDisplayCard(
                             Text(
                                 text = formatted,
                                 style = TextStyle(
-                                    fontFamily = OutfitFontFamily,
+                                    fontFamily = appFontFamily,
                                     fontSize = if (isSelected) 22.sp else 16.sp,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontFeatureSettings = "tnum"

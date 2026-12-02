@@ -144,6 +144,16 @@
     <string name="settings_dynamic_color_subtitle">Adapt colors from your wallpaper</string>
     <string name="settings_dynamic_color_unavailable">Requires Android 12 or higher</string>
 
+    <string name="settings_font_title">Font</string>
+    <string name="settings_font_app">App font</string>
+    <string name="settings_font_system">System font</string>
+    <string name="settings_font_app_subtitle">Google Sans</string>
+    <string name="settings_font_system_subtitle">Device default font</string>
+
+    <string name="settings_app_animations_title">App animations</string>
+    <string name="settings_app_animations_subtitle">Smooth motion for screens, sheets, menus, and results</string>
+    <string name="settings_app_animations_system_off">Paused because system animations are turned off</string>
+
     <string name="settings_key_animations_title">Key animations</string>
     <string name="settings_key_animations_subtitle">Morph key shapes with spring motion on press</string>
     <string name="settings_key_animations_system_off">Paused because system animations are turned off</string>
@@ -182,6 +192,8 @@
     <string name="settings_privacy_subtitle">On-device storage; only goes online for currency rates and update checks</string>
     <string name="settings_feedback_title">Send feedback</string>
     <string name="settings_feedback_subtitle">Report a bug or suggest an improvement</string>
+    <string name="settings_about_font_title">Typography</string>
+    <string name="settings_about_font_subtitle">App font is Google Sans under the SIL Open Font License</string>
 
     <!-- Memory Keys & Indicator -->
     <string name="cd_memory_clear">Memory clear</string>
@@ -302,7 +314,7 @@
     <string name="update_install_permission_title">Allow app updates</string>
     <string name="update_install_permission_body">To install updates downloaded from GitHub, Android requires permission for Calculator to install packages from this source.\n\nTap \"Open settings\" below, enable \"Allow from this source\", then return here to finish installing the update.</string>
     <string name="update_install_permission_action">Open settings</string>
-    <string name="changelog_builtin_latest">• Added 6 new modes grouped under More tools: Date calculator, Age calculator, Percentage/discount/tip calculator, Programmer (BIN/OCT/DEC/HEX &amp; bitwise), Statistics, and Complex numbers (a+bi &amp; polar).\n• Added a resizable Jetpack Glance home-screen widget with Material You dynamic colors on Android 12+ and adaptive light/dark fallback theme on Android 8–11.\n• Updated landscape and tablet layouts to show the scientific pad permanently beside the basic keypad while keeping the display and history comfortable to use.\n• Completed an app-wide accessibility pass with TalkBack labels, 48dp+ touch targets, and clipping-free scaling up to 200% font size.</string>
+    <string name="changelog_builtin_latest">• Fixed the overflow menu freeze so Switch mode, Clear history, and Settings respond reliably on the first tap.\n• Added smooth Material 3 Expressive animations across screen transitions (with predictive back on Android 14+), sheets, menus, dialogs, lists, results, converter swaps, and chips, plus a dedicated App animations toggle.\n• Switched the default typeface to Google Sans with an instant App font / System font switch in Settings.</string>
 
     <!-- History TalkBack -->
     <string name="cd_history_reuse_expression">Reuse expression %1$s</string>

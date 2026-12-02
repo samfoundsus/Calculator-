@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +27,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,9 +51,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.history.HistoryEntity
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
+import com.example.ui.theme.appAnimateItemModifier
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -68,7 +77,12 @@ fun HistoryBottomSheet(
     onCopyResult: (String) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val coroutineScope = rememberCoroutineScope()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     val view = LocalView.current
+    var isDismissing by remember { mutableStateOf(false) }
+
     val todayLabel = stringResource(R.string.history_today)
     val yesterdayLabel = stringResource(R.string.history_yesterday)
 
@@ -76,8 +90,32 @@ fun HistoryBottomSheet(
         groupHistoryByDay(history, todayLabel, yesterdayLabel)
     }
 
+    val closeAndRun: (() -> Unit) -> Unit = { action ->
+        if (!isDismissing) {
+            isDismissing = true
+            if (appAnimationsEnabled) {
+                coroutineScope.launch {
+                    try {
+                        sheetState.hide()
+                    } finally {
+                        onDismiss()
+                        action()
+                    }
+                }
+            } else {
+                onDismiss()
+                action()
+            }
+        }
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!isDismissing) {
+                isDismissing = true
+                onDismiss()
+            }
+        },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -104,7 +142,8 @@ fun HistoryBottomSheet(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
                     .combinedClickable(
-                        onClick = onDismiss,
+                        enabled = !isDismissing,
+                        onClick = { closeAndRun {} },
                         onLongClick = {
                             if (copyableCurrentResult != null) {
                                 PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.LONG_PRESS)
@@ -139,7 +178,7 @@ fun HistoryBottomSheet(
                         Text(
                             text = currentExpression,
                             style = TextStyle(
-                                fontFamily = OutfitFontFamily,
+                                fontFamily = appFontFamily,
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Normal,
                                 fontFeatureSettings = "tnum"
@@ -155,7 +194,7 @@ fun HistoryBottomSheet(
                             Text(
                                 text = "= $livePreview",
                                 style = TextStyle(
-                                    fontFamily = OutfitFontFamily,
+                                    fontFamily = appFontFamily,
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Medium,
                                     fontFeatureSettings = "tnum"
@@ -174,72 +213,80 @@ fun HistoryBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
-            if (history.isEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 44.dp, horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        modifier = Modifier.size(44.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.history_empty_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.history_empty_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false),
-                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    groupedHistory.forEach { (dateHeader, entries) ->
-                        item(key = "header_$dateHeader") {
-                            Text(
-                                text = dateHeader,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .padding(top = 8.dp, bottom = 4.dp, start = 4.dp)
-                                    .semantics { heading() }
-                            )
-                        }
-                        items(
-                            items = entries,
-                            key = { it.id }
-                        ) { entry ->
-                            HistoryEntryCard(
-                                entry = entry,
-                                hapticsEnabled = hapticsEnabled,
-                                onTapExpression = {
-                                    onReuseExpression(entry.expression)
-                                    onDismiss()
-                                },
-                                onTapResult = {
-                                    onReuseResult(entry.result)
-                                    onDismiss()
-                                },
-                                onLongPressResult = {
-                                    val clean = entry.result.replace(",", "").replace('−', '-')
-                                    onCopyResult(clean)
-                                }
-                            )
+            AnimatedContent(
+                targetState = history.isEmpty(),
+                transitionSpec = { AppMotion.subtleFadeTransition(appAnimationsEnabled) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+                label = "history_empty_or_list"
+            ) { isEmpty ->
+                if (isEmpty) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 44.dp, horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.History,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.size(44.dp)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.history_empty_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.history_empty_subtitle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        groupedHistory.forEach { (dateHeader, entries) ->
+                            item(key = "header_$dateHeader") {
+                                Text(
+                                    text = dateHeader,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .then(appAnimateItemModifier(appAnimationsEnabled))
+                                        .padding(top = 8.dp, bottom = 4.dp, start = 4.dp)
+                                        .semantics { heading() }
+                                )
+                            }
+                            items(
+                                items = entries,
+                                key = { it.id }
+                            ) { entry ->
+                                HistoryEntryCard(
+                                    entry = entry,
+                                    hapticsEnabled = hapticsEnabled,
+                                    enabled = !isDismissing,
+                                    onTapExpression = {
+                                        closeAndRun { onReuseExpression(entry.expression) }
+                                    },
+                                    onTapResult = {
+                                        closeAndRun { onReuseResult(entry.result) }
+                                    },
+                                    onLongPressResult = {
+                                        val clean = entry.result.replace(",", "").replace('−', '-')
+                                        onCopyResult(clean)
+                                    },
+                                    modifier = appAnimateItemModifier(appAnimationsEnabled)
+                                )
+                            }
                         }
                     }
                 }
@@ -253,17 +300,20 @@ fun HistoryBottomSheet(
 private fun HistoryEntryCard(
     entry: HistoryEntity,
     hapticsEnabled: Boolean,
+    enabled: Boolean,
     onTapExpression: () -> Unit,
     onTapResult: () -> Unit,
-    onLongPressResult: () -> Unit
+    onLongPressResult: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    val appFontFamily = LocalAppFontFamily.current
 
     val exprDesc = stringResource(R.string.cd_history_reuse_expression, entry.expression)
     val resultDesc = stringResource(R.string.cd_history_reuse_result, entry.result)
 
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag("history_item_${entry.id}"),
         shape = RoundedCornerShape(18.dp),
@@ -278,7 +328,7 @@ private fun HistoryEntryCard(
             Text(
                 text = entry.expression,
                 style = TextStyle(
-                    fontFamily = OutfitFontFamily,
+                    fontFamily = appFontFamily,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Normal,
                     fontFeatureSettings = "tnum"
@@ -290,6 +340,7 @@ private fun HistoryEntryCard(
                     .defaultMinSize(minHeight = 48.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .combinedClickable(
+                        enabled = enabled,
                         onClick = {
                             PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.KEY_PRESS)
                             onTapExpression()
@@ -304,7 +355,7 @@ private fun HistoryEntryCard(
             Text(
                 text = entry.result,
                 style = TextStyle(
-                    fontFamily = OutfitFontFamily,
+                    fontFamily = appFontFamily,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Medium,
                     fontFeatureSettings = "tnum"
@@ -316,6 +367,7 @@ private fun HistoryEntryCard(
                     .defaultMinSize(minHeight = 48.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .combinedClickable(
+                        enabled = enabled,
                         onClick = {
                             PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.KEY_PRESS)
                             onTapResult()

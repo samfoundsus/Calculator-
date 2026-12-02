@@ -7,16 +7,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowCompat
+import com.example.data.settings.AppFont
 import com.example.data.settings.ThemeMode
 
 @Composable
 fun CalculatorTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
+    appFont: AppFont = AppFont.APP_FONT,
+    appAnimationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
@@ -34,6 +39,15 @@ fun CalculatorTheme(
         else -> FallbackLightColorScheme
     }
 
+    val activeFontFamily = when (appFont) {
+        AppFont.APP_FONT -> GoogleSansFontFamily
+        AppFont.SYSTEM -> FontFamily.Default
+    }
+    val activeTypography = when (appFont) {
+        AppFont.APP_FONT -> GoogleSansTypography
+        AppFont.SYSTEM -> SystemTypography
+    }
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -46,9 +60,14 @@ fun CalculatorTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = CalculatorTypography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalAppFontFamily provides activeFontFamily,
+        LocalAppAnimationsEnabled provides appAnimationsEnabled
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = activeTypography,
+            content = content
+        )
+    }
 }

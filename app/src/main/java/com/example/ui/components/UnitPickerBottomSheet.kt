@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +51,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.converter.ConverterUnit
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.appAnimateItemModifier
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +67,10 @@ fun UnitPickerBottomSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val coroutineScope = rememberCoroutineScope()
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     var searchQuery by remember { mutableStateOf("") }
+    var isDismissing by remember { mutableStateOf(false) }
 
     val filteredUnits = remember(units, searchQuery) {
         val q = searchQuery.trim().lowercase()
@@ -76,8 +86,30 @@ fun UnitPickerBottomSheet(
         }
     }
 
+    val closeAndSelect: (ConverterUnit) -> Unit = { unit ->
+        if (!isDismissing) {
+            isDismissing = true
+            if (appAnimationsEnabled) {
+                coroutineScope.launch {
+                    try {
+                        sheetState.hide()
+                    } finally {
+                        onSelect(unit)
+                    }
+                }
+            } else {
+                onSelect(unit)
+            }
+        }
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!isDismissing) {
+                isDismissing = true
+                onDismiss()
+            }
+        },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -111,7 +143,11 @@ fun UnitPickerBottomSheet(
                     )
                 },
                 trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
+                    AnimatedVisibility(
+                        visible = searchQuery.isNotEmpty(),
+                        enter = AppMotion.badgeEnter(appAnimationsEnabled),
+                        exit = AppMotion.badgeExit(appAnimationsEnabled)
+                    ) {
                         IconButton(onClick = { searchQuery = "" }) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
@@ -146,19 +182,27 @@ fun UnitPickerBottomSheet(
                     items(filteredUnits, key = { it.id }) { unit ->
                         val isSelected = unit.id == selectedUnitId
                         val shape = RoundedCornerShape(18.dp)
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(shape)
-                                .semantics { selected = isSelected }
-                                .clickable(role = Role.Button) { onSelect(unit) }
-                                .testTag("unit_option_${unit.id}"),
-                            shape = shape,
-                            color = if (isSelected) {
+                        val bgColor by animateColorAsState(
+                            targetValue = if (isSelected) {
                                 MaterialTheme.colorScheme.primaryContainer
                             } else {
                                 MaterialTheme.colorScheme.surfaceContainerHigh
-                            }
+                            },
+                            animationSpec = AppMotion.shortTween(appAnimationsEnabled),
+                            label = "unit_option_bg"
+                        )
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(appAnimateItemModifier(appAnimationsEnabled))
+                                .clip(shape)
+                                .semantics { selected = isSelected }
+                                .clickable(role = Role.Button, enabled = !isDismissing) {
+                                    closeAndSelect(unit)
+                                }
+                                .testTag("unit_option_${unit.id}"),
+                            shape = shape,
+                            color = bgColor
                         ) {
                             Row(
                                 modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.tools.DateAgeCalculator
-import com.example.ui.theme.OutfitFontFamily
+import com.example.ui.theme.AppMotion
+import com.example.ui.theme.LocalAppAnimationsEnabled
+import com.example.ui.theme.LocalAppFontFamily
 import com.example.ui.util.CalculatorHapticType
 import com.example.ui.util.PlatformCompat
 import java.time.LocalDate
@@ -72,6 +75,8 @@ fun AgeCalculatorScreen(
     onOpenModeSwitcher: () -> Unit
 ) {
     val view = LocalView.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
+    val appFontFamily = LocalAppFontFamily.current
     val today = remember { LocalDate.now() }
 
     var birthEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -309,23 +314,30 @@ fun AgeCalculatorScreen(
                                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = if (ageResult.isBirthdayToday) {
-                                            stringResource(R.string.age_birthday_today)
-                                        } else {
-                                            stringResource(
-                                                R.string.age_days_until_birthday,
-                                                ageResult.daysUntilNextBirthday
-                                            )
-                                        },
-                                        style = TextStyle(
-                                            fontFamily = OutfitFontFamily,
-                                            fontSize = 24.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontFeatureSettings = "tnum"
-                                        ),
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                                    )
+                                    val countdownText = if (ageResult.isBirthdayToday) {
+                                        stringResource(R.string.age_birthday_today)
+                                    } else {
+                                        stringResource(
+                                            R.string.age_days_until_birthday,
+                                            ageResult.daysUntilNextBirthday
+                                        )
+                                    }
+                                    AnimatedContent(
+                                        targetState = countdownText,
+                                        transitionSpec = { AppMotion.resultTextTransition(appAnimationsEnabled) },
+                                        label = "age_birthday_countdown"
+                                    ) { animatedCountdown ->
+                                        Text(
+                                            text = animatedCountdown,
+                                            style = TextStyle(
+                                                fontFamily = appFontFamily,
+                                                fontSize = 24.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontFeatureSettings = "tnum"
+                                            ),
+                                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                                        )
+                                    }
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = ageResult.nextBirthdayDate.format(fullDateFmt),
@@ -369,20 +381,28 @@ private fun AgeMetricColumn(
     label: String,
     modifier: Modifier = Modifier
 ) {
+    val appFontFamily = LocalAppFontFamily.current
+    val appAnimationsEnabled = LocalAppAnimationsEnabled.current
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = value,
-            style = TextStyle(
-                fontFamily = OutfitFontFamily,
-                fontSize = 36.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFeatureSettings = "tnum"
-            ),
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+        AnimatedContent(
+            targetState = value,
+            transitionSpec = { AppMotion.resultTextTransition(appAnimationsEnabled) },
+            label = "age_metric_value"
+        ) { animatedValue ->
+            Text(
+                text = animatedValue,
+                style = TextStyle(
+                    fontFamily = appFontFamily,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum"
+                ),
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
