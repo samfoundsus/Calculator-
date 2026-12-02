@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,9 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +53,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -592,71 +590,6 @@ private fun ScientificVerticalHandle(
 }
 
 @Composable
-private fun ScientificHorizontalHandle(
-    expanded: Boolean,
-    hapticsEnabled: Boolean,
-    animateChevron: Boolean,
-    onToggle: () -> Unit,
-    onSetExpanded: (Boolean) -> Unit
-) {
-    val view = LocalView.current
-    val rotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = AppMotion.expressiveSpring(animateChevron, dampingRatio = 0.78f, stiffness = 420f),
-        label = "scientific_horizontal_chevron_rotation"
-    )
-    var cumulativeDrag by remember { mutableFloatStateOf(0f) }
-
-    val label = stringResource(
-        if (expanded) R.string.cd_collapse_scientific else R.string.cd_expand_scientific
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxHeight()
-            .defaultMinSize(minWidth = 48.dp)
-            .padding(vertical = 24.dp, horizontal = 4.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .clickable {
-                PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.KEY_PRESS)
-                onToggle()
-            }
-            .pointerInput(expanded) {
-                detectHorizontalDragGestures(
-                    onDragStart = { cumulativeDrag = 0f },
-                    onHorizontalDrag = { _, dragAmount ->
-                        cumulativeDrag += dragAmount
-                        if (cumulativeDrag < -28f && !expanded) {
-                            PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.KEY_PRESS)
-                            onSetExpanded(true)
-                            cumulativeDrag = 0f
-                        } else if (cumulativeDrag > 28f && expanded) {
-                            PlatformCompat.performHaptic(view, hapticsEnabled, CalculatorHapticType.KEY_PRESS)
-                            onSetExpanded(false)
-                            cumulativeDrag = 0f
-                        }
-                    }
-                )
-            }
-            .testTag("scientific_pad_handle")
-            .semantics {
-                contentDescription = label
-                role = Role.Button
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.KeyboardArrowLeft,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .size(24.dp)
-                .rotate(if (animateChevron) rotation else if (expanded) 180f else 0f)
-        )
-    }
-}
-
-@Composable
 private fun BasicKeypad(
     animateShape: Boolean,
     hapticsEnabled: Boolean,
@@ -907,7 +840,7 @@ private fun BasicKeypad(
                     modifier = Modifier.fillMaxSize(),
                     iconContent = {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                            painter = painterResource(R.drawable.ic_backspace),
                             contentDescription = null,
                             modifier = Modifier.size(if (compactKeys) 24.dp else 28.dp)
                         )

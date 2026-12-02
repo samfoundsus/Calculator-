@@ -27,8 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +60,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -258,7 +257,7 @@ fun ComplexCalculatorScreen(
                         modifier = Modifier.testTag("complex_mode_switcher_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.GridView,
+                            painter = painterResource(R.drawable.ic_grid_view),
                             contentDescription = stringResource(R.string.cd_switch_mode)
                         )
                     }
@@ -885,7 +884,7 @@ private fun ComplexKeypad(
                 modifier = Modifier.weight(1f),
                 iconContent = {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                        painter = painterResource(R.drawable.ic_backspace),
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )

@@ -28,23 +28,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.rounded.AttachMoney
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.LocalDrink
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Scale
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.SquareFoot
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,9 +57,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -162,7 +150,7 @@ fun ConverterScreen(
                         modifier = Modifier.testTag("converter_mode_switcher_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.GridView,
+                            painter = painterResource(R.drawable.ic_grid_view),
                             contentDescription = stringResource(R.string.cd_switch_mode)
                         )
                     }
@@ -196,7 +184,7 @@ fun ConverterScreen(
                         val isSelected = category == state.category
                         CompactCategoryChip(
                             label = categoryLabel(category),
-                            icon = categoryIcon(category),
+                            iconRes = categoryIconRes(category),
                             selected = isSelected,
                             onClick = {
                                 PlatformCompat.performHaptic(
@@ -247,7 +235,7 @@ fun ConverterScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.CloudOff,
+                                painter = painterResource(R.drawable.ic_cloud_off),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.size(36.dp)
@@ -353,7 +341,7 @@ fun ConverterScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Rounded.SwapVert,
+                                    painter = painterResource(R.drawable.ic_swap_vert),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier
@@ -414,7 +402,7 @@ fun ConverterScreen(
 @Composable
 private fun CompactCategoryChip(
     label: String,
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -478,7 +466,7 @@ private fun CompactCategoryChip(
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Icon(
-                    imageVector = icon,
+                    painter = painterResource(iconRes),
                     contentDescription = null,
                     tint = contentColor,
                     modifier = Modifier.size(16.dp)
@@ -1007,7 +995,7 @@ private fun ConverterKeypad(
                 modifier = Modifier.weight(1f),
                 iconContent = {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Backspace,
+                        painter = painterResource(R.drawable.ic_backspace),
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )
@@ -1045,14 +1033,15 @@ private fun categoryLabel(category: ConverterCategory): String = when (category)
     ConverterCategory.DATA -> stringResource(R.string.category_data)
 }
 
-private fun categoryIcon(category: ConverterCategory): ImageVector = when (category) {
-    ConverterCategory.CURRENCY -> Icons.Rounded.AttachMoney
-    ConverterCategory.LENGTH -> Icons.Rounded.Straighten
-    ConverterCategory.WEIGHT -> Icons.Rounded.Scale
-    ConverterCategory.TEMPERATURE -> Icons.Rounded.Thermostat
-    ConverterCategory.AREA -> Icons.Rounded.SquareFoot
-    ConverterCategory.VOLUME -> Icons.Rounded.LocalDrink
-    ConverterCategory.SPEED -> Icons.Rounded.Speed
-    ConverterCategory.TIME -> Icons.Rounded.Schedule
-    ConverterCategory.DATA -> Icons.Rounded.Storage
+@DrawableRes
+private fun categoryIconRes(category: ConverterCategory): Int = when (category) {
+    ConverterCategory.CURRENCY -> R.drawable.ic_attach_money
+    ConverterCategory.LENGTH -> R.drawable.ic_straighten
+    ConverterCategory.WEIGHT -> R.drawable.ic_scale
+    ConverterCategory.TEMPERATURE -> R.drawable.ic_thermostat
+    ConverterCategory.AREA -> R.drawable.ic_square_foot
+    ConverterCategory.VOLUME -> R.drawable.ic_local_drink
+    ConverterCategory.SPEED -> R.drawable.ic_speed
+    ConverterCategory.TIME -> R.drawable.ic_schedule
+    ConverterCategory.DATA -> R.drawable.ic_storage
 }

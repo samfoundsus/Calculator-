@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.InstallMobile
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -23,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
@@ -47,7 +45,7 @@ fun UpdateAvailableDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
         icon = {
             Icon(
-                imageVector = Icons.Rounded.SystemUpdate,
+                painter = painterResource(R.drawable.ic_system_update),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
@@ -196,7 +194,7 @@ fun InstallPermissionExplanationDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(
-                imageVector = Icons.Rounded.InstallMobile,
+                painter = painterResource(R.drawable.ic_install_mobile),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )

@@ -23,9 +23,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -167,7 +165,7 @@ fun DateCalculatorScreen(
                         modifier = Modifier.testTag("date_mode_switcher_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.GridView,
+                            painter = painterResource(R.drawable.ic_grid_view),
                             contentDescription = stringResource(R.string.cd_switch_mode)
                         )
                     }
@@ -265,7 +263,7 @@ fun DateCalculatorScreen(
                                     modifier = Modifier.testTag("date_swap_button")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.SwapVert,
+                                        painter = painterResource(R.drawable.ic_swap_vert),
                                         contentDescription = stringResource(R.string.cd_date_swap),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -556,7 +554,7 @@ internal fun DateSelectorRow(
             }
             Spacer(modifier = Modifier.width(12.dp))
             Icon(
-                imageVector = Icons.Rounded.CalendarMonth,
+                painter = painterResource(R.drawable.ic_calendar_month),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)

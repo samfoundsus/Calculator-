@@ -22,9 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.DropdownMenu
@@ -54,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -339,7 +337,7 @@ fun DisplaySection(
                         modifier = Modifier.testTag("mode_switcher_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.GridView,
+                            painter = painterResource(R.drawable.ic_grid_view),
                             contentDescription = stringResource(R.string.cd_switch_mode),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -357,7 +355,7 @@ fun DisplaySection(
                         modifier = Modifier.testTag("history_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.History,
+                            painter = painterResource(R.drawable.ic_history),
                             contentDescription = stringResource(R.string.cd_history),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -400,7 +398,7 @@ fun DisplaySection(
                                     text = { Text(stringResource(R.string.menu_switch_mode)) },
                                     leadingIcon = {
                                         Icon(
-                                            imageVector = Icons.Rounded.GridView,
+                                            painter = painterResource(R.drawable.ic_grid_view),
                                             contentDescription = null
                                         )
                                     },
@@ -411,7 +409,7 @@ fun DisplaySection(
                                     text = { Text(stringResource(R.string.menu_clear_history)) },
                                     leadingIcon = {
                                         Icon(
-                                            imageVector = Icons.Rounded.DeleteSweep,
+                                            painter = painterResource(R.drawable.ic_delete_sweep),
                                             contentDescription = null
                                         )
                                     },

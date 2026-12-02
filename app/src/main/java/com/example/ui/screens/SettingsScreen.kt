@@ -26,26 +26,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Architecture
-import androidx.compose.material.icons.rounded.AttachMoney
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Contrast
-import androidx.compose.material.icons.rounded.Feedback
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.NewReleases
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Pin
-import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,10 +63,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -262,7 +248,7 @@ fun SettingsScreen(
                             ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
                         }
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.Contrast,
+                            iconRes = R.drawable.ic_contrast,
                             title = stringResource(R.string.settings_theme_title),
                             subtitle = themeLabel,
                             position = CardGroupPosition.TOP,
@@ -271,7 +257,7 @@ fun SettingsScreen(
                         )
 
                         SettingsSwitchCard(
-                            icon = Icons.Rounded.Palette,
+                            iconRes = R.drawable.ic_palette,
                             title = stringResource(R.string.settings_dynamic_color_title),
                             subtitle = if (dynamicColorSupported) {
                                 stringResource(R.string.settings_dynamic_color_subtitle)
@@ -292,7 +278,7 @@ fun SettingsScreen(
                         )
 
                         SettingsSwitchCard(
-                            icon = Icons.Rounded.AutoAwesome,
+                            iconRes = R.drawable.ic_auto_awesome,
                             title = stringResource(R.string.settings_app_animations_title),
                             subtitle = if (systemAnimationsEnabled) {
                                 stringResource(R.string.settings_app_animations_subtitle)
@@ -307,7 +293,7 @@ fun SettingsScreen(
                         )
 
                         SettingsSwitchCard(
-                            icon = Icons.Rounded.Animation,
+                            iconRes = R.drawable.ic_animation,
                             title = stringResource(R.string.settings_key_animations_title),
                             subtitle = if (systemAnimationsEnabled) {
                                 stringResource(R.string.settings_key_animations_subtitle)
@@ -338,7 +324,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         SettingsSwitchCard(
-                            icon = Icons.Rounded.Vibration,
+                            iconRes = R.drawable.ic_vibration,
                             title = stringResource(R.string.settings_haptics_title),
                             subtitle = stringResource(R.string.settings_haptics_subtitle),
                             checked = settings.hapticsEnabled,
@@ -349,7 +335,7 @@ fun SettingsScreen(
                         )
 
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.Pin,
+                            iconRes = R.drawable.ic_pin,
                             title = stringResource(R.string.settings_precision_title),
                             subtitle = stringResource(
                                 R.string.settings_precision_subtitle,
@@ -371,7 +357,7 @@ fun SettingsScreen(
                         } ?: stringResource(R.string.settings_history_size_unlimited)
 
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.History,
+                            iconRes = R.drawable.ic_history,
                             title = stringResource(R.string.settings_history_size_title),
                             subtitle = historySizeSubtitle,
                             position = CardGroupPosition.BOTTOM,
@@ -402,7 +388,7 @@ fun SettingsScreen(
                                 ?: settings.defaultCurrency
                         }
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.AttachMoney,
+                            iconRes = R.drawable.ic_attach_money,
                             title = stringResource(R.string.settings_default_currency_title),
                             subtitle = currencyName,
                             position = CardGroupPosition.TOP,
@@ -423,7 +409,7 @@ fun SettingsScreen(
                             RatesUpdateFrequency.MANUAL -> stringResource(R.string.settings_rates_freq_manual)
                         }
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.Sync,
+                            iconRes = R.drawable.ic_sync,
                             title = stringResource(R.string.settings_rates_frequency_title),
                             subtitle = frequencySubtitle,
                             position = CardGroupPosition.BOTTOM,
@@ -448,7 +434,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         SettingsInfoCard(
-                            icon = Icons.Rounded.Info,
+                            iconPainter = rememberVectorPainter(Icons.Rounded.Info),
                             title = stringResource(R.string.settings_version_title),
                             subtitle = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                             position = CardGroupPosition.TOP,
@@ -463,7 +449,7 @@ fun SettingsScreen(
                         }
 
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.SystemUpdate,
+                            iconRes = R.drawable.ic_system_update,
                             title = stringResource(R.string.settings_check_updates_title),
                             subtitle = checkUpdatesSubtitle,
                             position = CardGroupPosition.MIDDLE,
@@ -482,7 +468,7 @@ fun SettingsScreen(
                         )
 
                         SettingsSwitchCard(
-                            icon = Icons.Rounded.Schedule,
+                            iconRes = R.drawable.ic_schedule,
                             title = stringResource(R.string.settings_auto_check_title),
                             subtitle = stringResource(R.string.settings_auto_check_subtitle),
                             checked = settings.autoCheckUpdates,
@@ -504,7 +490,7 @@ fun SettingsScreen(
                         }
 
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.NewReleases,
+                            iconRes = R.drawable.ic_new_releases,
                             title = stringResource(R.string.settings_changelog_title),
                             subtitle = changelogSubtitle,
                             position = CardGroupPosition.BOTTOM,
@@ -529,7 +515,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.PrivacyTip,
+                            iconRes = R.drawable.ic_privacy_tip,
                             title = stringResource(R.string.settings_privacy_title),
                             subtitle = stringResource(R.string.settings_privacy_subtitle),
                             position = CardGroupPosition.TOP,
@@ -538,7 +524,7 @@ fun SettingsScreen(
                         )
 
                         SettingsInfoCard(
-                            icon = Icons.Rounded.TextFields,
+                            iconPainter = painterResource(R.drawable.ic_text_fields),
                             title = stringResource(R.string.settings_about_font_title),
                             subtitle = stringResource(R.string.settings_about_font_subtitle),
                             position = CardGroupPosition.MIDDLE,
@@ -546,7 +532,7 @@ fun SettingsScreen(
                         )
 
                         SettingsNavigationCard(
-                            icon = Icons.Rounded.Feedback,
+                            iconRes = R.drawable.ic_feedback,
                             title = stringResource(R.string.settings_feedback_title),
                             subtitle = stringResource(R.string.settings_feedback_subtitle),
                             position = CardGroupPosition.BOTTOM,
@@ -753,7 +739,7 @@ fun SettingsScreen(
             onDismissRequest = { showChangelogDialog = false },
             icon = {
                 Icon(
-                    imageVector = Icons.Rounded.NewReleases,
+                    painter = painterResource(R.drawable.ic_new_releases),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -831,7 +817,7 @@ private fun SettingsSectionHeader(
 
 @Composable
 private fun SettingsNavigationCard(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
     position: CardGroupPosition,
@@ -857,7 +843,7 @@ private fun SettingsNavigationCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = icon,
+                painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
@@ -893,7 +879,7 @@ private fun SettingsNavigationCard(
 
 @Composable
 private fun SettingsInfoCard(
-    icon: ImageVector,
+    iconPainter: Painter,
     title: String,
     subtitle: String,
     position: CardGroupPosition,
@@ -915,7 +901,7 @@ private fun SettingsInfoCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = icon,
+                painter = iconPainter,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
@@ -940,7 +926,7 @@ private fun SettingsInfoCard(
 
 @Composable
 private fun SettingsSwitchCard(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
     checked: Boolean,
@@ -972,7 +958,7 @@ private fun SettingsSwitchCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = icon,
+                painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
@@ -1023,7 +1009,7 @@ private fun SettingsAngleUnitCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.Architecture,
+                    painter = painterResource(R.drawable.ic_architecture),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
@@ -1125,7 +1111,7 @@ private fun SettingsUnitSystemCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.Straighten,
+                    painter = painterResource(R.drawable.ic_straighten),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
@@ -1206,7 +1192,7 @@ private fun SettingsFontCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.TextFields,
+                    painter = painterResource(R.drawable.ic_text_fields),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
