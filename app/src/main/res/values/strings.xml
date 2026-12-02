@@ -425,6 +425,9 @@
     <!-- Glance Home-Screen Widget -->
     <string name="widget_name">Calculator</string>
     <string name="widget_description">Quick calculator widget with Material You dynamic colors</string>
+    <string name="widget_loading_label">Calculator</string>
+    <string name="widget_error_title">Widget error</string>
+    <string name="widget_error_unknown">Unknown error</string>
     <string name="cd_widget_open_app">Calculator display showing %1$s. Tap to open full Calculator app.</string>
 
     <!-- Privacy Policy & Feedback -->

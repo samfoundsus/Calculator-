@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@xml/calculator_widget_info,@xml/file_paths,@layout/widget_calculator_*,@drawable/widget_*,@color/widget_*,@string/widget_*,@string/cd_widget_*,@string/cd_key_*,@font/google_sans,@layout/root_*,@layout/glance_*,@layout/box_*,@layout/column_*,@layout/row_*,@layout/radio_*,@layout/size_*,@layout/complex_*,@layout/text_*,@layout/image_*,@drawable/glance_*,@color/glance_*,@dimen/glance_*,@string/glance_*,@style/Glance*,@style/Base.Glance*" />

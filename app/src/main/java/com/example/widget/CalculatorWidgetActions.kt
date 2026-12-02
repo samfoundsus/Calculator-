@@ -1,6 +1,7 @@
 package com.example.widget
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,6 +15,9 @@ import com.example.math.CalculatorEngine
 import com.example.math.EvaluationResult
 import com.example.math.ExpressionFormatter
 import com.example.math.MathErrorType
+import kotlinx.coroutines.CancellationException
+
+private const val WIDGET_ACTION_TAG = "CalculatorWidgetAction"
 
 object WidgetStateKeys {
     val EXPRESSION = stringPreferencesKey("widget_expression")
@@ -38,6 +42,19 @@ object WidgetStateKeys {
 class CalculatorWidgetActionCallback : ActionCallback {
 
     override suspend fun onAction(
+        context: Context,
+        glanceId: GlanceId,
+        parameters: ActionParameters
+    ) {
+        try {
+            handleAction(context, glanceId, parameters)
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            Log.e(WIDGET_ACTION_TAG, "Widget action failed for $glanceId", t)
+        }
+    }
+
+    private suspend fun handleAction(
         context: Context,
         glanceId: GlanceId,
         parameters: ActionParameters

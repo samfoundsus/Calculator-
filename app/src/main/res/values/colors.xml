@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fallback light palette for widget XML layouts on Android 8–11 -->
+    <color name="widget_bg">#ECF0F7</color>
+    <color name="widget_display_bg">#F8F9FD</color>
+    <color name="widget_text_primary">#1A1C1E</color>
+    <color name="widget_text_secondary">#44474F</color>
+    <color name="widget_error_text">#B3261E</color>
+    <color name="widget_key_digit_bg">#E1E5EE</color>
+    <color name="widget_key_digit_fg">#44474F</color>
+    <color name="widget_key_op_bg">#C2E7FF</color>
+    <color name="widget_key_op_fg">#001D35</color>
+    <color name="widget_key_ac_bg">#D3E3FD</color>
+    <color name="widget_key_ac_fg">#041E49</color>
+    <color name="widget_key_eq_bg">#C4EED0</color>
+    <color name="widget_key_eq_fg">#072711</color>
+</resources>
