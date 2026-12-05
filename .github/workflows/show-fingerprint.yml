@@ -1,0 +1,22 @@
+name: Show signing fingerprint
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fingerprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Print SHA-256 fingerprint
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$SIGNING_PASSWORD" | gpg --batch --yes --pinentry-mode loopback \
+            --decrypt --passphrase-fd 0 \
+            --output "$RUNNER_TEMP/k.jks" keystore/calculator-release.jks.gpg
+          keytool -list -v -keystore "$RUNNER_TEMP/k.jks" -alias calculator \
+            -storepass "$SIGNING_PASSWORD" | grep "SHA256:"
+          rm -f "$RUNNER_TEMP/k.jks"
