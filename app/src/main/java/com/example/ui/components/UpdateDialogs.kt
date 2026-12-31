@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +42,7 @@ fun UpdateAvailableDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
+        shape = RoundedCornerShape(28.dp),
         icon = {
             Icon(
                 painter = painterResource(R.drawable.ic_system_update),
@@ -111,11 +111,9 @@ fun UpdateAvailableDialog(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { progressFraction },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("update_download_progress")
+                            ExpressiveWavyProgress(
+                                progress = progressFraction,
+                                modifier = Modifier.testTag("update_download_progress")
                             )
                         } else {
                             Text(
@@ -124,10 +122,9 @@ fun UpdateAvailableDialog(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("update_download_progress")
+                            ExpressiveWavyProgress(
+                                progress = null,
+                                modifier = Modifier.testTag("update_download_progress")
                             )
                         }
                     }
@@ -139,7 +136,7 @@ fun UpdateAvailableDialog(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        ExpressiveWavyProgress(progress = null)
                     }
                     is DownloadProgressState.Failed -> {
                         Spacer(modifier = Modifier.height(14.dp))
@@ -192,6 +189,7 @@ fun InstallPermissionExplanationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
         icon = {
             Icon(
                 painter = painterResource(R.drawable.ic_install_mobile),

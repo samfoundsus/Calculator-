@@ -50,11 +50,12 @@
 -keep class com.example.ui.navigation.** { *; }
 -keep class com.example.converter.** { *; }
 
-# --- Fonts & App Resource IDs Referenced by Name or Reflection ---
+# --- Downloadable Fonts & App Resource IDs Referenced by Name or Reflection ---
+-keep class androidx.compose.ui.text.googlefonts.** { *; }
 -keep class androidx.core.provider.FontRequest { *; }
 -keep class androidx.core.provider.FontsContractCompat { *; }
 -keep class androidx.core.provider.FontsContractCompat$* { *; }
--keep class com.example.R$font { *; }
+-keep class com.example.R$array { *; }
 -keep class com.example.R$layout { *; }
 -keep class com.example.R$drawable { *; }
 -keep class com.example.R$color { *; }

@@ -24,6 +24,7 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val CONTRAST_LEVEL = stringPreferencesKey("contrast_level")
         val APP_FONT = stringPreferencesKey("app_font")
         val APP_ANIMATIONS = booleanPreferencesKey("app_animations")
         val KEY_ANIMATIONS = booleanPreferencesKey("key_animations")
@@ -69,6 +70,7 @@ class SettingsRepository(private val context: Context) {
             CalculatorSettings(
                 themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
                 dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
+                contrastLevel = ContrastLevel.fromKey(prefs[Keys.CONTRAST_LEVEL]),
                 appFont = AppFont.fromKey(prefs[Keys.APP_FONT]),
                 appAnimations = prefs[Keys.APP_ANIMATIONS] ?: true,
                 keyAnimations = prefs[Keys.KEY_ANIMATIONS] ?: true,
@@ -106,6 +108,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDynamicColor(enabled: Boolean) {
         context.calculatorSettingsDataStore.edit { prefs ->
             prefs[Keys.DYNAMIC_COLOR] = enabled
+        }
+    }
+
+    suspend fun setContrastLevel(level: ContrastLevel) {
+        context.calculatorSettingsDataStore.edit { prefs ->
+            prefs[Keys.CONTRAST_LEVEL] = level.key
         }
     }
 

@@ -144,10 +144,18 @@
     <string name="settings_dynamic_color_subtitle">Adapt colors from your wallpaper</string>
     <string name="settings_dynamic_color_unavailable">Requires Android 12 or higher</string>
 
+    <string name="settings_contrast_title">Contrast</string>
+    <string name="settings_contrast_default">Default</string>
+    <string name="settings_contrast_medium">Medium</string>
+    <string name="settings_contrast_high">High</string>
+    <string name="settings_contrast_desc_default">Balanced colors and surfaces</string>
+    <string name="settings_contrast_desc_medium">Stronger text and outline separation</string>
+    <string name="settings_contrast_desc_high">Maximum contrast for readability</string>
+
     <string name="settings_font_title">Font</string>
     <string name="settings_font_app">App font</string>
     <string name="settings_font_system">System font</string>
-    <string name="settings_font_app_subtitle">Google Sans</string>
+    <string name="settings_font_app_subtitle">Google Sans Flex</string>
     <string name="settings_font_system_subtitle">Device default font</string>
 
     <string name="settings_app_animations_title">App animations</string>
@@ -178,12 +186,16 @@
 
     <string name="settings_section_updates">Updates</string>
 
-    <string name="settings_version_title">Current version</string>
+    <string name="settings_version_title">App version</string>
+    <string name="settings_build_date_title">Build date</string>
+    <string name="settings_licenses_title">Open source licenses</string>
+    <string name="settings_licenses_body">Google Sans Flex and Roboto Flex\nLicensed under the SIL Open Font License, Version 1.1.\n\nAndroidX Jetpack, Compose, Material 3, Room, DataStore, and Glance\nLicensed under the Apache License, Version 2.0.\n\nKotlin Standard Library &amp; Coroutines\nLicensed under the Apache License, Version 2.0.</string>
+    <string name="settings_source_code_title">Source code</string>
     <string name="settings_check_updates_title">Check for updates</string>
     <string name="settings_check_updates_subtitle">Look for newer releases on GitHub</string>
     <string name="settings_check_updates_checking">Checking for updates…</string>
-    <string name="settings_auto_check_title">Auto-check for updates</string>
-    <string name="settings_auto_check_subtitle">Check automatically at most once every 12 hours</string>
+    <string name="settings_auto_check_title">Check automatically</string>
+    <string name="settings_auto_check_subtitle">Check for new releases daily</string>
     <string name="settings_changelog_title">Latest changelog</string>
     <string name="settings_changelog_subtitle_version">What\'s new in %1$s</string>
     <string name="settings_changelog_subtitle_default">View changes in v%1$s</string>
@@ -193,7 +205,7 @@
     <string name="settings_feedback_title">Send feedback</string>
     <string name="settings_feedback_subtitle">Report a bug or suggest an improvement</string>
     <string name="settings_about_font_title">Typography</string>
-    <string name="settings_about_font_subtitle">App font is Google Sans under the SIL Open Font License</string>
+    <string name="settings_about_font_subtitle">Google Sans Flex and Roboto Flex under the SIL Open Font License</string>
 
     <!-- Memory Keys & Indicator -->
     <string name="cd_memory_clear">Memory clear</string>
@@ -296,7 +308,10 @@
     <!-- Updater Messages & Dialogs -->
     <string name="update_not_configured">Updates aren\'t set up yet</string>
     <string name="update_none_available">No updates available</string>
-    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_up_to_date">You\'re up to date</string>
+    <string name="update_version_available">Version %1$s is available</string>
+    <string name="update_snackbar_available">Update available</string>
+    <string name="update_action_update">Update</string>
     <string name="update_available_badge">Update available: %1$s</string>
     <string name="update_error_no_internet">Couldn\'t connect. Check your internet connection and try again.</string>
     <string name="update_error_rate_limit">GitHub API rate limit reached. Please try again later.</string>

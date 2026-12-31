@@ -11,6 +11,7 @@ import com.example.data.history.HistoryRepository
 import com.example.data.settings.AngleUnit
 import com.example.data.settings.AppFont
 import com.example.data.settings.CalculatorSettings
+import com.example.data.settings.ContrastLevel
 import com.example.data.settings.HistoryLimit
 import com.example.data.settings.RatesUpdateFrequency
 import com.example.data.settings.SettingsRepository
@@ -31,8 +32,10 @@ import com.example.updater.ApkInstallManager
 import com.example.updater.GitHubReleaseClient
 import com.example.updater.GitHubReleaseInfo
 import com.example.updater.InstallEvent
-import com.example.updater.UpdateCheckResult
+import com.example.updater.UpdateCheckOutcome
+import com.example.updater.UpdateChecker
 import com.example.updater.UpdateErrorReason
+import com.example.updater.UpdateRelease
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,6 +98,7 @@ data class UpdaterUiState(
     val isChecking: Boolean = false,
     val statusMessage: UpdaterStatusMessage? = null,
     val availableRelease: GitHubReleaseInfo? = null,
+    val browserRelease: UpdateRelease? = null,
     val showUpdateDialog: Boolean = false,
     val showPermissionRationale: Boolean = false,
     val downloadState: DownloadProgressState = DownloadProgressState.Idle
@@ -127,6 +131,9 @@ class CalculatorViewModel(
 
     private val _updaterSnackbar = MutableSharedFlow<UpdaterStatusMessage>(extraBufferCapacity = 4)
     val updaterSnackbar: SharedFlow<UpdaterStatusMessage> = _updaterSnackbar.asSharedFlow()
+
+    private val _autoUpdatePrompt = MutableSharedFlow<UpdateRelease>(extraBufferCapacity = 1)
+    val autoUpdatePrompt: SharedFlow<UpdateRelease> = _autoUpdatePrompt.asSharedFlow()
 
     private var downloadJob: Job? = null
     private var launchCheckTriggered = false
@@ -1039,15 +1046,10 @@ class CalculatorViewModel(
         launchCheckTriggered = true
 
         viewModelScope.launch {
+            if (BuildConfig.GITHUB_REPO.isBlank()) return@launch
+
             val currentSettings = settingsRepository.settingsFlow.first()
             if (!currentSettings.autoCheckUpdates) return@launch
-
-            if (AppConfig.UPDATE_REPO.isBlank()) {
-                _updaterState.update {
-                    it.copy(statusMessage = UpdaterStatusMessage.NotConfigured)
-                }
-                return@launch
-            }
 
             val now = System.currentTimeMillis()
             val elapsed = now - currentSettings.lastUpdateCheckMs
@@ -1069,82 +1071,72 @@ class CalculatorViewModel(
     }
 
     private suspend fun performUpdateCheck(isManual: Boolean) {
-        if (AppConfig.UPDATE_REPO.isBlank()) {
+        val repo = BuildConfig.GITHUB_REPO
+        if (repo.isBlank()) {
             _updaterState.update {
                 it.copy(
                     isChecking = false,
-                    statusMessage = UpdaterStatusMessage.NotConfigured
+                    statusMessage = UpdaterStatusMessage.NotConfigured,
+                    browserRelease = null
                 )
-            }
-            if (isManual) {
-                _updaterSnackbar.tryEmit(UpdaterStatusMessage.NotConfigured)
             }
             return
         }
 
         _updaterState.update { it.copy(isChecking = true) }
 
-        val result = GitHubReleaseClient.checkLatestRelease(
-            repo = AppConfig.UPDATE_REPO,
-            installedVersionCode = BuildConfig.VERSION_CODE
+        val outcome = UpdateChecker.check(
+            repo = repo,
+            currentVersionName = BuildConfig.VERSION_NAME
         )
         val now = System.currentTimeMillis()
 
-        when (result) {
-            UpdateCheckResult.NotConfigured -> {
+        when (outcome) {
+            UpdateCheckOutcome.Disabled -> {
                 _updaterState.update {
-                    it.copy(isChecking = false, statusMessage = UpdaterStatusMessage.NotConfigured)
+                    it.copy(
+                        isChecking = false,
+                        statusMessage = UpdaterStatusMessage.NotConfigured,
+                        browserRelease = null
+                    )
                 }
-                if (isManual) _updaterSnackbar.tryEmit(UpdaterStatusMessage.NotConfigured)
             }
-            UpdateCheckResult.NoUpdatesAvailable -> {
+            UpdateCheckOutcome.UpToDate -> {
                 settingsRepository.recordUpdateCheck(now)
                 _updaterState.update {
                     it.copy(
                         isChecking = false,
-                        statusMessage = UpdaterStatusMessage.NoUpdatesAvailable,
-                        availableRelease = null
-                    )
-                }
-                if (isManual) _updaterSnackbar.tryEmit(UpdaterStatusMessage.NoUpdatesAvailable)
-            }
-            is UpdateCheckResult.UpToDate -> {
-                settingsRepository.recordUpdateCheck(
-                    timestampMs = now,
-                    versionTag = result.latestTag,
-                    changelog = result.changelog
-                )
-                _updaterState.update {
-                    it.copy(
-                        isChecking = false,
                         statusMessage = UpdaterStatusMessage.UpToDate,
+                        browserRelease = null,
                         availableRelease = null
                     )
                 }
-                if (isManual) _updaterSnackbar.tryEmit(UpdaterStatusMessage.UpToDate)
             }
-            is UpdateCheckResult.UpdateAvailable -> {
+            is UpdateCheckOutcome.Available -> {
                 settingsRepository.recordUpdateCheck(
                     timestampMs = now,
-                    versionTag = result.release.tagName,
-                    changelog = result.release.releaseNotes
+                    versionTag = outcome.release.tagName,
+                    changelog = outcome.release.releaseNotes
                 )
                 _updaterState.update {
                     it.copy(
                         isChecking = false,
-                        statusMessage = UpdaterStatusMessage.UpdateAvailable(result.release.tagName),
-                        availableRelease = result.release,
-                        showUpdateDialog = true,
-                        downloadState = DownloadProgressState.Idle
+                        statusMessage = UpdaterStatusMessage.UpdateAvailable(outcome.release.versionName),
+                        browserRelease = outcome.release
                     )
                 }
-            }
-            is UpdateCheckResult.Error -> {
-                val msg = UpdaterStatusMessage.Error(result.reason)
-                _updaterState.update {
-                    it.copy(isChecking = false, statusMessage = msg)
+                if (!isManual) {
+                    _autoUpdatePrompt.tryEmit(outcome.release)
                 }
-                if (isManual) _updaterSnackbar.tryEmit(msg)
+            }
+            UpdateCheckOutcome.Failed -> {
+                // Fail quietly on network errors
+                _updaterState.update {
+                    it.copy(
+                        isChecking = false,
+                        statusMessage = if (isManual) UpdaterStatusMessage.Error(UpdateErrorReason.NO_INTERNET) else it.statusMessage
+                    )
+                }
             }
         }
     }
@@ -1281,6 +1273,10 @@ class CalculatorViewModel(
 
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setDynamicColor(enabled) }
+    }
+
+    fun setContrastLevel(level: ContrastLevel) {
+        viewModelScope.launch { settingsRepository.setContrastLevel(level) }
     }
 
     fun setAppFont(font: AppFont) {

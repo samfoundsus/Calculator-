@@ -477,10 +477,10 @@ fun DisplaySection(
                         onTextLayout = { layout -> textLayoutResult = layout },
                         style = TextStyle(
                             fontFamily = appFontFamily,
-                            fontWeight = FontWeight.Light,
+                            fontWeight = FontWeight.Normal,
                             fontSize = expressionFontSize,
                             lineHeight = expressionFontSize * 1.15f,
-                            letterSpacing = (-0.5).sp,
+                            letterSpacing = 0.sp,
                             textAlign = TextAlign.End,
                             fontFeatureSettings = "tnum"
                         ),
@@ -683,7 +683,7 @@ fun DisplaySection(
                                 fontWeight = if (errorText != null || (showFraction && fractionDisplay != null)) {
                                     FontWeight.Medium
                                 } else {
-                                    FontWeight.Light
+                                    FontWeight.Normal
                                 },
                                 fontSize = textSize,
                                 textAlign = TextAlign.End,

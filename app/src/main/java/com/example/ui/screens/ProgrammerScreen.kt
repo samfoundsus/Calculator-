@@ -400,7 +400,7 @@ private fun ProgrammerDisplayCard(
                         Text(
                             text = base.label,
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = if (isSelected) {
                                 MaterialTheme.colorScheme.onSecondaryContainer
                             } else {

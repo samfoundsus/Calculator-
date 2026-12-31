@@ -66,9 +66,21 @@ enum class AppFont(val key: String) {
     }
 }
 
+enum class ContrastLevel(val key: String) {
+    DEFAULT("default"),
+    MEDIUM("medium"),
+    HIGH("high");
+
+    companion object {
+        fun fromKey(key: String?): ContrastLevel =
+            entries.firstOrNull { it.key == key } ?: DEFAULT
+    }
+}
+
 data class CalculatorSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    val contrastLevel: ContrastLevel = ContrastLevel.DEFAULT,
     val appFont: AppFont = AppFont.APP_FONT,
     val appAnimations: Boolean = true,
     val keyAnimations: Boolean = true,
@@ -92,7 +104,7 @@ data class CalculatorSettings(
         const val MIN_DECIMAL_PRECISION = 2
         const val MAX_DECIMAL_PRECISION = 15
         const val DEFAULT_DECIMAL_PRECISION = 10
-        const val UPDATE_CHECK_INTERVAL_MS = 12L * 60L * 60L * 1000L
+        const val UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
         const val DEFAULT_CURRENCY = "USD"
     }
 }

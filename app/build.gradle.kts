@@ -1,3 +1,7 @@
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
@@ -5,32 +9,33 @@ plugins {
   alias(libs.plugins.secrets)
 }
 
+fun readPropOrEnv(name: String): String? =
+  (project.findProperty(name) as? String)?.trim()?.takeIf { it.isNotEmpty() }
+    ?: System.getenv(name)?.trim()?.takeIf { it.isNotEmpty() }
+
 val resolvedVersionName: String =
-  (project.findProperty("versionName") as? String)
-    ?.trim()
-    ?.removePrefix("v")
-    ?.takeIf { it.isNotEmpty() }
-    ?: "1.4.1"
+  readPropOrEnv("appVersionName")?.removePrefix("v")
+    ?: "0.1.0"
 
 val resolvedVersionCode: Int =
-  (project.findProperty("versionCode") as? String)?.trim()?.toIntOrNull()
-    ?: run {
-      val parts = resolvedVersionName.split(".")
-      require(parts.size == 3) {
-        "versionName must follow major.minor.patch (got '$resolvedVersionName')"
-      }
-      val major = parts[0].toInt()
-      val minor = parts[1].toInt()
-      val patch = parts[2].toInt()
-      require(minor in 0..99 && patch in 0..99) {
-        "minor and patch versions must be between 0 and 99 (got '$resolvedVersionName')"
-      }
-      major * 10000 + minor * 100 + patch
-    }
+  readPropOrEnv("appVersionCode")?.toIntOrNull()
+    ?: 1
+
+val resolvedGithubRepo: String =
+  (project.findProperty("githubRepo") as? String)?.trim()
+    ?: System.getenv("GITHUB_REPO")?.trim()
+    ?: ""
+
+val resolvedBuildDate: String =
+  readPropOrEnv("buildDate")
+    ?: LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.ISO_LOCAL_DATE)
+
+fun escapeForBuildConfigString(value: String): String =
+  value.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
   namespace = "com.example"
-  compileSdk { version = release(36) { minorApiLevel = 1 } }
+  compileSdk = 37
 
   defaultConfig {
     applicationId = "com.samfoundsus.calculator"
@@ -38,6 +43,9 @@ android {
     targetSdk = 36
     versionCode = resolvedVersionCode
     versionName = resolvedVersionName
+
+    buildConfigField("String", "GITHUB_REPO", "\"${escapeForBuildConfigString(resolvedGithubRepo)}\"")
+    buildConfigField("String", "BUILD_DATE", "\"${escapeForBuildConfigString(resolvedBuildDate)}\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -53,25 +61,34 @@ android {
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
   signingConfigs {
-    create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      val signingPassword = System.getenv("SIGNING_PASSWORD")?.takeIf { it.isNotBlank() }
-      storeFile = file(keystorePath)
-      if (signingPassword != null) {
-        storePassword = signingPassword
-        keyAlias = "calculator"
-        keyPassword = signingPassword
-      } else {
-        storePassword = System.getenv("STORE_PASSWORD")
-        keyAlias = "upload"
-        keyPassword = System.getenv("KEY_PASSWORD")
-      }
-    }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
       storePassword = "android"
       keyAlias = "androiddebugkey"
       keyPassword = "android"
+    }
+    val relKeystorePath = readPropOrEnv("KEYSTORE_PATH")
+    val relKeystorePassword = readPropOrEnv("KEYSTORE_PASSWORD")
+    val relKeyAlias = readPropOrEnv("KEY_ALIAS")
+    val relKeyPassword = readPropOrEnv("KEY_PASSWORD")
+    val hasReleaseSigning =
+      relKeystorePath != null &&
+        relKeystorePassword != null &&
+        relKeyAlias != null &&
+        relKeyPassword != null &&
+        file(relKeystorePath).exists()
+    create("release") {
+      if (hasReleaseSigning) {
+        storeFile = file(relKeystorePath!!)
+        storePassword = relKeystorePassword
+        keyAlias = relKeyAlias
+        keyPassword = relKeyPassword
+      } else {
+        storeFile = file("${rootDir}/debug.keystore")
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      }
     }
   }
 
@@ -148,6 +165,7 @@ dependencies {
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
+  implementation(libs.androidx.compose.ui.text.google.fonts)
   // implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.datastore.preferences)

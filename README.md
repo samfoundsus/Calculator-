@@ -59,4 +59,8 @@ SIGNING_PASSWORD=your-keystore-password \
 gradle :app:assembleRelease -PversionName=1.3.2
 ```
 
-If `-PversionName` is omitted, the build falls back to the defaults in `app/build.gradle.kts` (`1.3.1` / `10301`).
+If `-PappVersionName` is omitted, the build falls back to the defaults in `app/build.gradle.kts` (`0.1.0` / `1`).
+
+## Automated releases
+
+Every push to `main` automatically bumps the version, builds a release APK, and publishes a new GitHub Release. Include `[skip ci]` in a commit message to skip publishing a release for that push. You can also trigger a release manually from GitHub Actions and choose a `patch`, `minor`, or `major` version bump.

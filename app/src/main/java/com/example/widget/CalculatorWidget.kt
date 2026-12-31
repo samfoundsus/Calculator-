@@ -208,7 +208,7 @@ private fun WidgetErrorContent(context: Context, errorClassName: String) {
             style = TextStyle(
                 color = GlanceTheme.colors.error,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center
             ),
             maxLines = 1

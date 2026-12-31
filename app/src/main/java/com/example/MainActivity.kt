@@ -1,18 +1,28 @@
 package com.example
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -100,9 +110,31 @@ private fun CalculatorApp(
         calculatorViewModel.onInstallPermissionReturned(context)
     }
 
-    // Trigger throttled auto-check (at most once per 12h) on launch
+    val globalSnackbarHostState = remember { SnackbarHostState() }
+
+    // Trigger throttled auto-check (at most once per 24h) on launch
     LaunchedEffect(calculatorViewModel) {
         calculatorViewModel.checkForUpdatesOnLaunch()
+    }
+
+    // Show a single calm snackbar when automatic update check finds a newer release
+    LaunchedEffect(calculatorViewModel, context) {
+        calculatorViewModel.autoUpdatePrompt.collect { release ->
+            val result = globalSnackbarHostState.showSnackbar(
+                message = context.getString(R.string.update_snackbar_available),
+                actionLabel = context.getString(R.string.update_action_update),
+                duration = SnackbarDuration.Long
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                try {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(release.apkUrl))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } catch (_: Exception) {
+                }
+            }
+        }
     }
 
     // Observe PackageInstaller status callbacks and launch user confirmation sheets safely
@@ -150,9 +182,11 @@ private fun CalculatorApp(
     CalculatorTheme(
         themeMode = settings.themeMode,
         dynamicColor = settings.dynamicColor,
+        contrastLevel = settings.contrastLevel,
         appFont = settings.appFont,
         appAnimationsEnabled = effectiveAppAnimations
     ) {
+        Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = AppMode.CALCULATOR.route,
@@ -296,6 +330,14 @@ private fun CalculatorApp(
                 onDownloadAndInstall = { calculatorViewModel.startUpdateDownloadAndInstall(context) },
                 onDismiss = calculatorViewModel::dismissUpdateDialog
             )
+        }
+
+        SnackbarHost(
+            hostState = globalSnackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+        )
         }
     }
 }

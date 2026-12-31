@@ -34,7 +34,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +76,7 @@ import com.example.R
 import com.example.converter.ConverterCategory
 import com.example.converter.ConverterUnit
 import com.example.ui.components.CalculatorKey
+import com.example.ui.components.ExpressiveLoadingIndicator
 import com.example.ui.components.UnitPickerBottomSheet
 import com.example.ui.theme.AppMotion
 import com.example.ui.theme.LocalAppAnimationsEnabled
@@ -524,11 +524,9 @@ private fun CurrencyStatusRow(
         )
 
         if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .size(18.dp),
-                strokeWidth = 2.dp
+            ExpressiveLoadingIndicator(
+                size = 24.dp,
+                modifier = Modifier.padding(12.dp)
             )
         } else {
             IconButton(
